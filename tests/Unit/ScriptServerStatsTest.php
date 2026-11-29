@@ -109,12 +109,26 @@ final class ScriptServerStatsTest extends TestCase {
 			$line
 		);
 
-		$script = escapeshellarg(dirname(__DIR__, 2) . '/scripts/ss_mcp_stats.php');
-		$output = trim((string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . $script));
-		$this->assertSame(
-			'abilities_total:U abilities_enabled:U active_tokens:U audit_events_24h:U capability_blocks:U',
-			$output
-		);
+		// Run a temporary isolated copy outside any Cacti tree so fallback behavior
+		// does not depend on whether this checkout lives under plugins/mcp.
+		$isolatedRoot   = sys_get_temp_dir() . '/mcp-ss-iso-' . bin2hex(random_bytes(6));
+		$isolatedScript = $isolatedRoot . '/a/b/scripts/ss_mcp_stats.php';
+		mkdir(dirname($isolatedScript), 0700, true);
+		copy(dirname(__DIR__, 2) . '/scripts/ss_mcp_stats.php', $isolatedScript);
+
+		try {
+			$output = trim((string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($isolatedScript)));
+			$this->assertSame(
+				'abilities_total:U abilities_enabled:U active_tokens:U audit_events_24h:U capability_blocks:U',
+				$output
+			);
+		} finally {
+			@unlink($isolatedScript);
+			@rmdir($isolatedRoot . '/a/b/scripts');
+			@rmdir($isolatedRoot . '/a/b');
+			@rmdir($isolatedRoot . '/a');
+			@rmdir($isolatedRoot);
+		}
 	}
 
 	public function testAipFilterAndOrderBoundsPreventPathologicalInputs() : void {

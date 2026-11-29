@@ -59,7 +59,7 @@ function mcp_casc_describe_schema() : array {
  * @return array{schemaVersion: string, config: array{mcp_public_url: string}}
  */
 function mcp_casc_export(array $context = []) : array {
-	$raw        = function_exists('read_config_option') ? read_config_option('mcp_public_url') : '';
+	$raw        = function_exists('read_config_option') ? read_config_option('mcp_public_url', true) : '';
 	$normalized = is_string($raw) && trim($raw) !== '' ? mcp_normalize_public_url($raw) : null;
 
 	return [
@@ -161,9 +161,11 @@ function mcp_casc_plan(array $desired, array $options = []) : array {
 		return $items;
 	}
 
-	$config  = is_array($desired['config'] ?? null) ? $desired['config'] : $desired;
-	$current = mcp_casc_export()['config']['mcp_public_url'];
-	$changes = [];
+	$config     = is_array($desired['config'] ?? null) ? $desired['config'] : $desired;
+	$rawCurrent = function_exists('read_config_option') ? read_config_option('mcp_public_url', true) : '';
+	$persisted  = is_string($rawCurrent) ? trim($rawCurrent) : '';
+	$current    = mcp_casc_export()['config']['mcp_public_url'];
+	$changes    = [];
 
 	if (array_key_exists('mcp_public_url', $config)) {
 		$rawTarget = $config['mcp_public_url'];
@@ -171,12 +173,12 @@ function mcp_casc_plan(array $desired, array $options = []) : array {
 			? (mcp_normalize_public_url($rawTarget) ?? '')
 			: '';
 
-		if ($target !== $current) {
+		if ($target !== $current || ($target === '' && $persisted !== '')) {
 			$changes[] = [
 				'operation' => 'update',
 				'key'       => 'mcp_public_url',
 				'field'     => 'mcp_public_url',
-				'before'    => $current,
+				'before'    => $current !== '' ? $current : $persisted,
 				'after'     => $target,
 				'message'   => 'Update mcp_public_url.',
 			];
@@ -227,6 +229,19 @@ function mcp_casc_apply(array $desired, string $planHash = '', array $options = 
 		if (($change['field'] ?? '') === 'mcp_public_url' && isset($change['after']) && is_string($change['after'])) {
 			if (function_exists('set_config_option')) {
 				set_config_option('mcp_public_url', $change['after']);
+				$persisted = function_exists('read_config_option')
+					? read_config_option('mcp_public_url', true)
+					: null;
+
+				if (!is_string($persisted) || $persisted !== $change['after']) {
+					return [
+						'ok'      => false,
+						'applied' => false,
+						'dryRun'  => false,
+						'errors'  => ['Failed to persist mcp_public_url setting.'],
+						'changes' => [],
+					];
+				}
 			} elseif (function_exists('db_execute_prepared')) {
 				$saved = db_execute_prepared(
 					'REPLACE INTO settings (name, value) VALUES (?, ?)',

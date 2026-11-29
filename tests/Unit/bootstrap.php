@@ -40,7 +40,10 @@ function mcp_unit_reset_state() : void {
 		'tables'          => [],
 		'columns'         => [],
 		'hooks'           => [],
+		'hooks_enabled'   => [],
 		'realms_written'  => [],
+		'tree_meta'       => [],
+		'graph_meta'      => [],
 		'enabled_plugins' => ['mcp' => true],
 		'affected_rows'   => 0,
 		'callbacks'       => [],
@@ -117,7 +120,12 @@ if (!function_exists('api_plugin_register_realm')) {
 
 if (!function_exists('api_plugin_register_hook')) {
 	function api_plugin_register_hook(string $plugin, string $hook, string $function, string $file, bool $enable = false) : void {
-		$GLOBALS['mcp_unit_state']['hooks'][] = [$plugin, $hook, $function, $file];
+		$GLOBALS['mcp_unit_state']['hooks'][]         = [$plugin, $hook, $function, $file];
+		$GLOBALS['mcp_unit_state']['hooks_enabled'][] = [$plugin, $hook, $function, $file, $enable];
+
+		if (isset($GLOBALS['mcp_unit_state']['callbacks']['api_plugin_register_hook'])) {
+			($GLOBALS['mcp_unit_state']['callbacks']['api_plugin_register_hook'])($plugin, $hook, $function, $file, $enable);
+		}
 	}
 }
 
@@ -235,8 +243,13 @@ if (!function_exists('db_fetch_row_prepared')) {
 }
 
 if (!function_exists('get_allowed_devices')) {
-	function get_allowed_devices(string $sql_where = '', string $sql_order = 'description', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0, int $device_id = 0) : array {
+	function get_allowed_devices(string $sql_where = '', string $sql_order = 'description', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0, int $device_id = 0) : array|false {
 		$GLOBALS['mcp_unit_state']['queries'][] = ['fn' => 'get_allowed_devices', 'where' => $sql_where, 'order' => $sql_order, 'limit' => $sql_limit, 'user' => $user_id];
+
+		if (isset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_devices'])) {
+			return ($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_devices'])($sql_where, $sql_order, $sql_limit, $total_rows, $user_id, $device_id);
+		}
+
 		$rows       = $GLOBALS['mcp_unit_state']['devices'][$user_id] ?? [];
 		$total_rows = count($rows);
 
@@ -260,8 +273,13 @@ if (!function_exists('is_device_allowed')) {
 }
 
 if (!function_exists('get_allowed_trees')) {
-	function get_allowed_trees(bool $edit = false, bool $return_sql = false, string $sql_where = '', string $sql_order = 'name', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0) : array {
+	function get_allowed_trees(bool $edit = false, bool $return_sql = false, string $sql_where = '', string $sql_order = 'name', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0) : array|false {
 		$GLOBALS['mcp_unit_state']['queries'][] = ['fn' => 'get_allowed_trees', 'where' => $sql_where, 'order' => $sql_order, 'limit' => $sql_limit, 'user' => $user_id];
+
+		if (isset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_trees'])) {
+			return ($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_trees'])($edit, $return_sql, $sql_where, $sql_order, $sql_limit, $total_rows, $user_id);
+		}
+
 		$rows       = $GLOBALS['mcp_unit_state']['trees'];
 		$total_rows = count($rows);
 
@@ -281,8 +299,13 @@ if (!function_exists('is_tree_allowed')) {
 }
 
 if (!function_exists('get_allowed_graphs')) {
-	function get_allowed_graphs(string $sql_where = '', string $sql_order = 'gtg.title_cache', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0, int $graph_id = 0) : array {
+	function get_allowed_graphs(string $sql_where = '', string $sql_order = 'gtg.title_cache', string $sql_limit = '', int &$total_rows = 0, int $user_id = 0, int $graph_id = 0) : array|false {
 		$GLOBALS['mcp_unit_state']['queries'][] = ['fn' => 'get_allowed_graphs', 'where' => $sql_where, 'order' => $sql_order, 'limit' => $sql_limit, 'user' => $user_id];
+
+		if (isset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_graphs'])) {
+			return ($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_graphs'])($sql_where, $sql_order, $sql_limit, $total_rows, $user_id, $graph_id);
+		}
+
 		$rows       = $GLOBALS['mcp_unit_state']['graphs'];
 		$total_rows = count($rows);
 
@@ -331,6 +354,28 @@ if (!function_exists('db_fetch_assoc_prepared')) {
 
 		if (str_contains($sql, 'FROM poller AS p')) {
 			return $slice($GLOBALS['mcp_unit_state']['pollers'], $sql);
+		}
+
+		if (str_contains($sql, 'FROM graph_tree')) {
+			$source = $GLOBALS['mcp_unit_state']['tree_meta'] !== []
+				? $GLOBALS['mcp_unit_state']['tree_meta']
+				: $GLOBALS['mcp_unit_state']['trees'];
+
+			return array_values(array_filter(
+				$source,
+				fn (array $row) => in_array((int) ($row['id'] ?? 0), $params, true)
+			));
+		}
+
+		if (str_contains($sql, 'FROM graph_local AS gl')) {
+			$source = $GLOBALS['mcp_unit_state']['graph_meta'] !== []
+				? $GLOBALS['mcp_unit_state']['graph_meta']
+				: $GLOBALS['mcp_unit_state']['graphs'];
+
+			return array_values(array_filter(
+				$source,
+				fn (array $row) => in_array((int) ($row['local_graph_id'] ?? $row['id'] ?? 0), $params, true)
+			));
 		}
 
 		if (str_contains($sql, 'FROM data_local AS dl')) {

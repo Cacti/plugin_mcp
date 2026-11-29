@@ -295,6 +295,8 @@ function mcp_capability_collect_untrusted_field_set(array $payload, string $pref
 
 		if (is_array($value)) {
 			mcp_capability_collect_untrusted_field_set($value, $path, $seen);
+		} elseif ($value instanceof stdClass) {
+			mcp_capability_collect_untrusted_field_set(get_object_vars($value), $path, $seen);
 		}
 	}
 }
@@ -502,6 +504,8 @@ function mcp_capability_sanitize_payload(
 			}
 		} elseif (is_array($value)) {
 			$sanitized[$key] = mcp_capability_sanitize_payload($value, $maxLength, $fieldName);
+		} elseif ($value instanceof stdClass) {
+			$sanitized[$key] = (object) mcp_capability_sanitize_payload(get_object_vars($value), $maxLength, $fieldName);
 		} else {
 			$sanitized[$key] = $value;
 		}
@@ -556,8 +560,12 @@ function mcp_capability_guard_sanitize_tree(
 		} elseif (is_array($value)) {
 			$sanitized[$key] = mcp_capability_guard_sanitize_tree($value, $maxLength, $fieldName, $depth + 1);
 		} elseif ($value instanceof stdClass) {
-			mcp_capability_assert_no_control_escalation($value, $depth + 1);
-			$sanitized[$key] = $value;
+			$sanitized[$key] = (object) mcp_capability_guard_sanitize_tree(
+				get_object_vars($value),
+				$maxLength,
+				$fieldName,
+				$depth + 1
+			);
 		} else {
 			$sanitized[$key] = $value;
 		}

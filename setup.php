@@ -5,6 +5,23 @@
 require_once __DIR__ . '/lib/integrations.php';
 
 /**
+ * Return the canonical Cacti hook registrations owned by plugin_mcp.
+ *
+ * @return list<array{0: string, 1: string, 2: string}> List of [hook, function, file] tuples.
+ */
+function mcp_plugin_hooks() : array {
+	return [
+		['config_settings', 'mcp_config_settings', 'setup.php'],
+		['config_arrays', 'mcp_config_arrays', 'setup.php'],
+		['draw_navigation_text', 'mcp_draw_navigation_text', 'setup.php'],
+		['casc_register_providers', 'mcp_casc_register_providers', 'setup.php'],
+		['doctor_register_checks', 'mcp_doctor_register_checks', 'setup.php'],
+		['doctor_register_debug_info', 'mcp_doctor_register_debug_info', 'setup.php'],
+		['api_register_resources', 'mcp_api_register_resources', 'setup.php'],
+	];
+}
+
+/**
  * Install the MCP plugin schema, realms, and Cacti hooks.
  *
  * @return void
@@ -24,13 +41,9 @@ function plugin_mcp_install() {
 	// The console page needs its own realm; the installing admin gets it.
 	api_plugin_register_realm('mcp', 'mcp_admin.php', __('MCP Administration', 'mcp'), true);
 
-	api_plugin_register_hook('mcp', 'config_settings', 'mcp_config_settings', 'setup.php');
-	api_plugin_register_hook('mcp', 'config_arrays', 'mcp_config_arrays', 'setup.php');
-	api_plugin_register_hook('mcp', 'draw_navigation_text', 'mcp_draw_navigation_text', 'setup.php');
-	api_plugin_register_hook('mcp', 'casc_register_providers', 'mcp_casc_register_providers', 'setup.php');
-	api_plugin_register_hook('mcp', 'doctor_register_checks', 'mcp_doctor_register_checks', 'setup.php');
-	api_plugin_register_hook('mcp', 'doctor_register_debug_info', 'mcp_doctor_register_debug_info', 'setup.php');
-	api_plugin_register_hook('mcp', 'api_register_resources', 'mcp_api_register_resources', 'setup.php');
+	foreach (mcp_plugin_hooks() as [$hook, $function, $file]) {
+		api_plugin_register_hook('mcp', $hook, $function, $file);
+	}
 
 	if (!plugin_mcp_check_config()) {
 		throw new RuntimeException(__('MCP installation is incomplete', 'mcp'));
@@ -121,12 +134,29 @@ function plugin_mcp_check_config() {
 }
 
 /**
- * Handle plugin upgrade checks for Cacti's plugin lifecycle.
+ * Idempotently register missing Cacti hooks for existing installations while
+ * preserving existing hook rows and the plugin's enabled status.
  *
- * @return bool Always false until an explicit upgrade path is added.
+ * @return bool True when any missing hook was registered, false when already current.
  */
 function plugin_mcp_upgrade() {
-	return false;
+	$status  = db_fetch_cell_prepared('SELECT status FROM plugin_config WHERE directory = ?', ['mcp']);
+	$enabled = $status !== false && (int) $status === 1;
+	$updated = false;
+
+	foreach (mcp_plugin_hooks() as [$hook, $function, $file]) {
+		$exists = db_fetch_cell_prepared(
+			'SELECT 1 FROM plugin_hooks WHERE name = ? AND hook = ? AND function = ?',
+			['mcp', $hook, $function]
+		);
+
+		if ($exists === false || $exists === null) {
+			api_plugin_register_hook('mcp', $hook, $function, $file, $enabled);
+			$updated = true;
+		}
+	}
+
+	return $updated;
 }
 
 /**

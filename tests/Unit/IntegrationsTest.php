@@ -40,6 +40,58 @@ final class IntegrationsTest extends TestCase {
 		$this->assertStringContainsString('plugin_mcp_token:', $content);
 		$this->assertStringContainsString('plugin_mcp_audit:', $content);
 		$this->assertStringContainsString('plugin_mcp_ability:', $content);
+		$this->assertStringNotContainsString('ability_enablement_policy:', $content);
+	}
+
+	public function testUpgradeMigratesMissingHooksIdempotentlyAndPreservesEnabledStatus() : void {
+		// Existing enabled installation with only the original 3 hooks registered.
+		$existingHooks = [
+			'config_settings:mcp_config_settings'         => 1,
+			'config_arrays:mcp_config_arrays'             => 1,
+			'draw_navigation_text:mcp_draw_navigation_text' => 0,
+		];
+		$pluginStatus = 1;
+
+		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared'] = function (string $sql, array $params) use (&$existingHooks, &$pluginStatus) {
+			if (str_contains($sql, 'FROM plugin_config')) {
+				return $pluginStatus;
+			}
+
+			if (str_contains($sql, 'FROM plugin_hooks')) {
+				$key = $params[1] . ':' . $params[2];
+
+				return array_key_exists($key, $existingHooks) ? 1 : false;
+			}
+
+			return false;
+		};
+		$GLOBALS['mcp_unit_state']['callbacks']['api_plugin_register_hook'] = function (string $plugin, string $hook, string $function, string $file, bool $enable) use (&$existingHooks) : void {
+			$existingHooks[$hook . ':' . $function] = $enable ? 1 : 0;
+		};
+
+		$this->assertTrue(plugin_mcp_upgrade());
+		$this->assertCount(4, $GLOBALS['mcp_unit_state']['hooks_enabled']);
+
+		foreach ($GLOBALS['mcp_unit_state']['hooks_enabled'] as $entry) {
+			$this->assertTrue($entry[4], 'New hooks on enabled plugin must be registered enabled');
+		}
+		// Existing hook's disabled status was preserved untouched.
+		$this->assertSame(0, $existingHooks['draw_navigation_text:mcp_draw_navigation_text']);
+
+		// Second call is an idempotent no-op.
+		$GLOBALS['mcp_unit_state']['hooks_enabled'] = [];
+		$this->assertFalse(plugin_mcp_upgrade());
+		$this->assertSame([], $GLOBALS['mcp_unit_state']['hooks_enabled']);
+
+		// Disabled plugin registers missing hooks disabled.
+		$existingHooks = ['config_settings:mcp_config_settings' => 0];
+		$pluginStatus  = 0;
+		$this->assertTrue(plugin_mcp_upgrade());
+		$this->assertCount(6, $GLOBALS['mcp_unit_state']['hooks_enabled']);
+
+		foreach ($GLOBALS['mcp_unit_state']['hooks_enabled'] as $entry) {
+			$this->assertFalse($entry[4], 'New hooks on disabled plugin must be registered disabled');
+		}
 	}
 
 	public function testCascProviderDescriptorExportValidatePlanAndApply() : void {
@@ -123,6 +175,32 @@ final class IntegrationsTest extends TestCase {
 		$this->assertFalse($badApply['ok']);
 		$this->assertFalse($badApply['applied']);
 		$this->assertNotEmpty($badApply['errors']);
+
+		// Persisted invalid URL (normalized export is "") is still detected and cleared when desired is "".
+		$GLOBALS['mcp_unit_state']['settings']['mcp_public_url'] = 'http://cacti.example.com';
+		$clearPlan = mcp_casc_plan(['config' => ['mcp_public_url' => '']]);
+		$this->assertCount(1, $clearPlan);
+		$this->assertSame('http://cacti.example.com', $clearPlan[0]['before']);
+		$this->assertSame('', $clearPlan[0]['after']);
+
+		$cleared = mcp_casc_apply(['config' => ['mcp_public_url' => '']]);
+		$this->assertTrue($cleared['ok']);
+		$this->assertTrue($cleared['applied']);
+		$this->assertSame('', $GLOBALS['mcp_unit_state']['settings']['mcp_public_url']);
+
+		// Already empty setting remains a clean no-op when desired is "".
+		$emptyNoop = mcp_casc_plan(['config' => ['mcp_public_url' => '']]);
+		$this->assertSame([], $emptyNoop);
+
+		// Silent persistence failure in void set_config_option() is caught by readback verification.
+		$GLOBALS['mcp_unit_state']['callbacks']['set_config_option'] = function (string $name, mixed $value) : void {
+			// Simulate SQL failure where set_config_option() returns void without persisting.
+		};
+		$failedPersist = mcp_casc_apply(['config' => ['mcp_public_url' => 'https://failed.example.com/cacti']]);
+		$this->assertFalse($failedPersist['ok']);
+		$this->assertFalse($failedPersist['applied']);
+		$this->assertSame(['Failed to persist mcp_public_url setting.'], $failedPersist['errors']);
+		unset($GLOBALS['mcp_unit_state']['callbacks']['set_config_option']);
 	}
 
 	public function testDoctorChecksSupportListAndRunModesWithZeroSecretLeakage() : void {

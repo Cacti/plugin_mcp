@@ -449,6 +449,7 @@ class AbilitiesRegistry {
 		}
 
 		try {
+			mcp_capability_guard_before_execute($principal, $id, $entry['annotations'], $args);
 			abilities_validate($args, $entry['input_schema']);
 		} catch (AbilitiesError $error) {
 			// Argument values are never recorded.
@@ -460,6 +461,10 @@ class AbilitiesRegistry {
 
 		try {
 			$result = ($entry['execute'])($principal['user_id'], $args);
+
+			if (is_array($result) && ($result === [] || !array_is_list($result))) {
+				$result = mcp_capability_guard_after_execute($id, $result);
+			}
 			$result = $this->checkResult($result, $entry['output_schema']);
 		} catch (Throwable $error) {
 			$audit($requestId, $id, 'failed');
@@ -603,3 +608,5 @@ class AbilitiesRegistrar {
 		$this->registry->registerCategory($id, $label);
 	}
 }
+
+require_once __DIR__ . '/capability_guard.php';

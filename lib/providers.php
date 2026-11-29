@@ -13,9 +13,12 @@ const MCP_DEVICE_STATES = [0 => 'UNKNOWN', 1 => 'DOWN', 2 => 'RECOVERING', 3 => 
 
 /* Cacti poller status codes (POLLER_STATUS_* constants). */
 const MCP_POLLER_STATES = [
-	0 => 'NEW', 1 => 'RUNNING', 2 => 'IDLE', 3 => 'UNKNOWN',
-	4 => 'DISABLED', 5 => 'RECOVERING', 6 => 'ERROR',
+	0 => 'NEW', 1 => 'RUNNING', 2 => 'IDLE', 3 => 'DOWN',
+	4 => 'DISABLED', 5 => 'RECOVERING', 6 => 'HEARTBEAT',
 ];
+
+const MCP_PEM_PRIVATE_KEY_BEGIN_PATTERN = '/-----\s*BEGIN\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----/i';
+const MCP_PEM_PRIVATE_KEY_END_PATTERN   = '/-----\s*END\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----/i';
 
 const MCP_CLOG_MAX_LINES = 200;
 const MCP_CLOG_DEFAULT_LINES = 50;
@@ -372,7 +375,11 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 			$total   = -1;
 			$fetched = get_allowed_devices($where, $order, $page['offset'] . ',' . ($page['size'] + 1), $total, $user);
 
-			return is_array($fetched) ? array_values($fetched) : [];
+			if ($fetched === false) {
+				throw new RuntimeException('Device query failed');
+			}
+
+			return array_values($fetched);
 		},
 		'mcp_device_resource'
 	);
@@ -394,7 +401,11 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 			$id    = (int) substr((string) $args->name, strlen('devices/'));
 			$rows  = get_allowed_devices('', 'h1.id ASC', '1', $total, $user, $id);
 
-			if (!$rows) {
+			if ($rows === false) {
+				throw new RuntimeException('Device query failed');
+			}
+
+			if ($rows === []) {
 				throw new AbilitiesError('NOT_FOUND', 'DEVICE_NOT_FOUND');
 			}
 
@@ -474,7 +485,11 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 			$total = -1;
 			$limit = $page['offset'] . ',' . ($page['size'] + 1);
 			$rows  = get_allowed_trees(false, false, $where, $order, $limit, $total, $user);
-			$rows  = is_array($rows) ? array_values($rows) : [];
+
+			if ($rows === false) {
+				throw new RuntimeException('Tree query failed');
+			}
+			$rows = array_values($rows);
 
 			if (function_exists('is_tree_allowed')) {
 				$rows = array_values(array_filter(
@@ -483,7 +498,7 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 				));
 			}
 
-			return $rows;
+			return mcp_enrich_tree_rows($rows);
 		},
 		'mcp_tree_resource'
 	);
@@ -506,7 +521,11 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 			$total = -1;
 			$limit = $page['offset'] . ',' . ($page['size'] + 1);
 			$rows  = get_allowed_graphs($where, $order, $limit, $total, $user);
-			$rows  = is_array($rows) ? array_values($rows) : [];
+
+			if ($rows === false) {
+				throw new RuntimeException('Graph query failed');
+			}
+			$rows = array_values($rows);
 
 			if (function_exists('is_graph_allowed')) {
 				$rows = array_values(array_filter(
@@ -515,7 +534,7 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 				));
 			}
 
-			return $rows;
+			return mcp_enrich_graph_rows($rows);
 		},
 		'mcp_graph_resource'
 	);
@@ -738,7 +757,11 @@ function mcp_allowed_device_ids(int $user) : array {
 		$total = -1;
 		$rows  = get_allowed_devices('', 'h1.id ASC', $offset . ',' . $batchSize, $total, $user);
 
-		if (!is_array($rows) || $rows === []) {
+		if ($rows === false) {
+			throw new RuntimeException('Device query failed');
+		}
+
+		if ($rows === []) {
 			break;
 		}
 
@@ -757,6 +780,104 @@ function mcp_allowed_device_ids(int $user) : array {
 	}
 
 	return array_values($ids);
+}
+
+/**
+ * Enrich authorized tree rows from get_allowed_trees() with stored metadata columns.
+ *
+ * @param list<array<string, mixed>> $rows Authorized tree rows.
+ * @return list<array<string, mixed>> Enriched tree rows preserving input order.
+ */
+function mcp_enrich_tree_rows(array $rows) : array {
+	$ids = [];
+
+	foreach ($rows as $row) {
+		$id = (int) ($row['id'] ?? 0);
+
+		if ($id > 0) {
+			$ids[$id] = $id;
+		}
+	}
+
+	if ($ids === []) {
+		return $rows;
+	}
+
+	$idList       = array_values($ids);
+	$placeholders = implode(', ', array_fill(0, count($idList), '?'));
+	$meta         = db_fetch_assoc_prepared(
+		'SELECT id, enabled, locked, sort_type, sequence, last_modified FROM graph_tree WHERE id IN (' . $placeholders . ')',
+		$idList
+	);
+
+	if ($meta === false) {
+		throw new RuntimeException('Tree metadata query failed');
+	}
+
+	$metaById = [];
+
+	foreach ($meta as $item) {
+		$metaById[(int) ($item['id'] ?? 0)] = $item;
+	}
+
+	foreach ($rows as $index => $row) {
+		$id = (int) ($row['id'] ?? 0);
+
+		if (isset($metaById[$id])) {
+			$rows[$index] = $metaById[$id] + $row;
+		}
+	}
+
+	return $rows;
+}
+
+/**
+ * Enrich authorized graph rows from get_allowed_graphs() with graph_template_id.
+ *
+ * @param list<array<string, mixed>> $rows Authorized graph rows.
+ * @return list<array<string, mixed>> Enriched graph rows preserving input order.
+ */
+function mcp_enrich_graph_rows(array $rows) : array {
+	$ids = [];
+
+	foreach ($rows as $row) {
+		$id = (int) ($row['local_graph_id'] ?? $row['id'] ?? 0);
+
+		if ($id > 0) {
+			$ids[$id] = $id;
+		}
+	}
+
+	if ($ids === []) {
+		return $rows;
+	}
+
+	$idList       = array_values($ids);
+	$placeholders = implode(', ', array_fill(0, count($idList), '?'));
+	$meta         = db_fetch_assoc_prepared(
+		'SELECT gl.id AS local_graph_id, gl.graph_template_id FROM graph_local AS gl WHERE gl.id IN (' . $placeholders . ')',
+		$idList
+	);
+
+	if ($meta === false) {
+		throw new RuntimeException('Graph metadata query failed');
+	}
+
+	$metaById = [];
+
+	foreach ($meta as $item) {
+		$metaById[(int) ($item['local_graph_id'] ?? 0)] = $item;
+	}
+
+	foreach ($rows as $index => $row) {
+		$id = (int) ($row['local_graph_id'] ?? $row['id'] ?? 0);
+
+		if (isset($metaById[$id])) {
+			$rows[$index] = $metaById[$id] + $row;
+		}
+	}
+
+	return $rows;
 }
 
 /**
@@ -1013,35 +1134,138 @@ function mcp_clog_path() : string {
 }
 
 /**
+ * Truncate a valid UTF-8 string to at most $maxBytes bytes on a code-point boundary.
+ *
+ * @param string $value    Valid UTF-8 string to truncate.
+ * @param int    $maxBytes Maximum byte length to retain.
+ * @return string Valid UTF-8 prefix no longer than $maxBytes bytes.
+ */
+function mcp_utf8_byte_truncate(string $value, int $maxBytes) : string {
+	if ($maxBytes <= 0) {
+		return '';
+	}
+
+	if (strlen($value) <= $maxBytes) {
+		return $value;
+	}
+
+	$slice = substr($value, 0, $maxBytes);
+	$i     = $maxBytes - 1;
+
+	while ($i >= 0 && (ord($slice[$i]) & 0xC0) === 0x80) {
+		$i--;
+	}
+
+	if ($i < 0) {
+		return '';
+	}
+
+	$lead     = ord($slice[$i]);
+	$expected = $lead < 0x80 ? 1 : (($lead & 0xE0) === 0xC0 ? 2 : (($lead & 0xF0) === 0xE0 ? 3 : 4));
+
+	return ($maxBytes - $i) < $expected ? substr($slice, 0, $i) : $slice;
+}
+
+/**
+ * Identify line indices whose content is the body of a multi-line PEM private
+ * key block, including blocks whose BEGIN header preceded the tail window or
+ * whose END footer is missing.
+ *
+ * @param list<string> $rawLines Raw log lines from the tail window.
+ * @param int          $startIdx First complete line index in $rawLines.
+ * @return array<int, bool> Map of line indices inside a PEM private key body.
+ */
+function mcp_mark_pem_private_key_lines(array $rawLines, int $startIdx) : array {
+	$pemBodyLines = [];
+	$count        = count($rawLines);
+	$inBlock      = false;
+	$lastClosed   = $startIdx - 1;
+
+	if ($startIdx > 0 && isset($rawLines[0])) {
+		$firstClean = mcp_capability_strip_unsafe_chars(rtrim($rawLines[0], "\r"));
+
+		if (stripos($firstClean, 'PRIVATE KEY') !== false
+			&& preg_match(MCP_PEM_PRIVATE_KEY_BEGIN_PATTERN, $firstClean) === 1
+			&& preg_match(MCP_PEM_PRIVATE_KEY_END_PATTERN, $firstClean) !== 1) {
+			$inBlock = true;
+		}
+	}
+
+	for ($i = $startIdx; $i < $count; $i++) {
+		$clean   = mcp_capability_strip_unsafe_chars(rtrim($rawLines[$i], "\r"));
+		$hasHint = stripos($clean, 'PRIVATE KEY') !== false;
+
+		if ($hasHint && preg_match(MCP_PEM_PRIVATE_KEY_BEGIN_PATTERN, $clean) === 1) {
+			if (preg_match(MCP_PEM_PRIVATE_KEY_END_PATTERN, $clean) !== 1) {
+				$inBlock = true;
+			} else {
+				$lastClosed = $i;
+			}
+
+			continue;
+		}
+
+		if ($hasHint && preg_match(MCP_PEM_PRIVATE_KEY_END_PATTERN, $clean) === 1) {
+			if (!$inBlock) {
+				for ($j = $lastClosed + 1; $j < $i; $j++) {
+					$pemBodyLines[$j] = true;
+				}
+			}
+			$inBlock    = false;
+			$lastClosed = $i;
+
+			continue;
+		}
+
+		if ($inBlock) {
+			$pemBodyLines[$i] = true;
+		}
+	}
+
+	return $pemBodyLines;
+}
+
+/**
  * Redact bearer tokens, personal access tokens, passwords, secrets, SNMP
- * communities, API keys, and URL userinfo from a log line, and sanitize
- * control, bidi, and prompt-injection markers. Fails closed.
+ * communities, API keys, PEM private keys, and URL userinfo from a log line,
+ * and sanitize control, bidi, and prompt-injection markers. Fails closed.
  *
  * @param string $line Raw Cacti log line.
  * @return string Redacted and sanitized log line.
  */
 function mcp_redact_log_line(string $line) : string {
-	static $keyPresencePattern = null;
-	static $quotedPattern      = null;
-	static $spaceQuotedPattern = null;
-	static $sepUnquotedPattern = null;
+	static $keyPresencePattern   = null;
+	static $quotedPattern        = null;
+	static $spaceQuotedPattern   = null;
+	static $sepUnquotedPattern   = null;
 	static $spaceUnquotedPattern = null;
 
 	if ($keyPresencePattern === null) {
 		$keys = 'authorization|password|passwd|passphrase|pass|secret|token|community|'
 			. 'api[_-]?key|auth[_-]?key|priv(?:ate)?[_-]?key|dbpass|dbsslkey';
+		$mixedValue = '[^\s;,"\'\r\n]++(?:'
+			. '"(?:\\\\[^\r\n]|[^"\\\\\r\n])*+(?:"|\\\\?(?=\r?$))'
+			. '|\'(?:\\\\[^\r\n]|[^\'\\\\\r\n])*+(?:\'|\\\\?(?=\r?$))'
+			. '|[^\s;,"\'\r\n]++'
+			. ')*+';
 		$keyPresencePattern   = '/(?:' . $keys . ')\b/i';
 		$quotedPattern        = '/(\b\w*(?:' . $keys . ')\b["\']?\s*[=:]\s*)(["\'])'
 			. '(?:\\\\[^\r\n]|(?!\2)[^\\\\\r\n])*+(?:\2|\\\\?(?=\r?$))/im';
 		$spaceQuotedPattern   = '/(\b\w*(?:' . $keys . ')\b\s+)(["\'])'
 			. '(?:\\\\[^\r\n]|(?!\2)[^\\\\\r\n])*+(?:\2|\\\\?(?=\r?$))/im';
-		$sepUnquotedPattern   = '/(\b\w*(?:' . $keys . ')\b["\']?\s*[=:]\s*)(?!["\'])[^\s;,"\'\r\n]+/i';
-		$spaceUnquotedPattern = '/(\b\w*(?:' . $keys . ')\b\s+)(?!["\'])[^\s;,"\'\r\n]+/i';
+		$sepUnquotedPattern   = '/(\b\w*(?:' . $keys . ')\b["\']?\s*[=:]\s*)(?!["\'])' . $mixedValue . '/im';
+		$spaceUnquotedPattern = '/(\b\w*(?:' . $keys . ')\b\s+)(?!["\'])' . $mixedValue . '/im';
 	}
 
 	// Strip unsafe control and zero-width chars first so obfuscation cannot bypass secret redaction.
 	$line     = mcp_capability_strip_unsafe_chars($line);
 	$patterns = [];
+
+	if (stripos($line, 'PRIVATE KEY') !== false) {
+		$patterns[] = ['/-----\s*BEGIN\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----[\s\S]*?-----\s*END\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----/i', '[redacted]'];
+		$patterns[] = ['/-----\s*BEGIN\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----[\s\S]*/i', '[redacted]'];
+		$patterns[] = ['/^[\s\S]*?-----\s*END\s+[A-Z0-9 _-]*PRIVATE KEY[A-Z0-9 _-]*-----/i', '[redacted]'];
+	}
 
 	if (stripos($line, 'cmcp_pat_') !== false) {
 		$patterns[] = ['/\bcmcp_pat_[a-f0-9]+\b/i', '[redacted]'];
@@ -1091,7 +1315,7 @@ function mcp_redact_log_line(string $line) : string {
 	$line = mcp_capability_neutralize_prompt_markers($line);
 
 	if (strlen($line) > MCP_CLOG_MAX_LINE_LENGTH) {
-		$line = substr($line, 0, MCP_CLOG_MAX_LINE_LENGTH) . '...';
+		$line = mcp_utf8_byte_truncate($line, MCP_CLOG_MAX_LINE_LENGTH) . '...';
 	}
 
 	return $line;
@@ -1102,8 +1326,8 @@ function mcp_redact_log_line(string $line) : string {
  *
  * Scans backwards from the newest line so requests return once $limit matching
  * lines (plus one lookahead match for accurate truncation reporting) are found,
- * while always redacting each inspected line before applying search filters so
- * search cannot act as a secret oracle.
+ * while always redacting each inspected line (including multi-line PEM private
+ * key blocks) before applying search filters so search cannot act as a secret oracle.
  *
  * @param string $path     Filesystem path to the Cacti log file.
  * @param int    $limit    Maximum number of matching lines to return.
@@ -1123,32 +1347,54 @@ function mcp_read_clog_tail(
 		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
 	}
 
+	$maxBytes = max(1, $maxBytes);
 	clearstatcache(true, $path);
-	$size   = @filesize($path);
-	$handle = $size !== false ? @fopen($path, 'rb') : false;
+	$handle = @fopen($path, 'rb');
 
 	if ($handle === false) {
 		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
 	}
 
+	$stat = fstat($handle);
+
+	if ($stat === false) {
+		fclose($handle);
+
+		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
+	}
+
+	$size          = $stat['size'];
 	$byteTruncated = $size > $maxBytes;
 	$dropFirstLine = false;
 
 	if ($byteTruncated) {
-		fseek($handle, -($maxBytes + 1), SEEK_END);
+		if (fseek($handle, -($maxBytes + 1), SEEK_END) !== 0) {
+			fclose($handle);
+
+			throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
+		}
 		$preceding     = fread($handle, 1);
 		$dropFirstLine = $preceding !== "\n";
 	}
-	$contents = stream_get_contents($handle);
+	$contents = stream_get_contents($handle, $maxBytes);
+
+	if (!$byteTruncated) {
+		$afterStat = fstat($handle);
+
+		if ($afterStat !== false && $afterStat['size'] > $maxBytes) {
+			$byteTruncated = true;
+		}
+	}
 	fclose($handle);
 
 	if (!is_string($contents)) {
 		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
 	}
 
-	$trimmed  = trim($contents);
-	$rawLines = $trimmed === '' ? [] : explode("\n", $trimmed);
-	$startIdx = ($dropFirstLine && $rawLines !== []) ? 1 : 0;
+	$trimmed      = trim($contents);
+	$rawLines     = $trimmed === '' ? [] : explode("\n", $trimmed);
+	$startIdx     = ($dropFirstLine && $rawLines !== []) ? 1 : 0;
+	$pemBodyLines = $rawLines !== [] ? mcp_mark_pem_private_key_lines($rawLines, $startIdx) : [];
 
 	$severityPattern = $severity !== 'ALL' ? '/\b' . preg_quote($severity, '/') . '\b/i' : null;
 	$matchedReverse  = [];
@@ -1163,7 +1409,7 @@ function mcp_read_clog_tail(
 		}
 
 		// Redact before applying caller search filters so search cannot act as a secret oracle.
-		$redacted = mcp_redact_log_line($line);
+		$redacted = isset($pemBodyLines[$i]) ? '[redacted]' : mcp_redact_log_line($line);
 
 		if ($severityPattern !== null
 			&& (stripos($redacted, $severity) === false || preg_match($severityPattern, $redacted) !== 1)) {

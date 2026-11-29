@@ -97,27 +97,12 @@ function mcp_rpc_call(stdClass $params, AbilitiesRegistry $registry, array $prin
 	}
 
 	try {
-		$descriptor = $registry->get($principal, (string) $params->name);
-
-		if ($descriptor !== null) {
-			mcp_capability_guard_before_execute(
-				$principal,
-				(string) $params->name,
-				$descriptor['annotations'],
-				$arguments
-			);
-		}
-
 		$response   = $registry->execute($principal, $params->name, $arguments, $audit);
 		$structured = $response['result'] ?: new stdClass();
 
 		// structuredContent must be a JSON object; a non-empty list can only come from a misdeclared ability.
 		if (is_array($structured) && array_is_list($structured)) {
 			throw new AbilitiesError('INTERNAL', 'INVALID_RESULT');
-		}
-
-		if (is_array($structured)) {
-			$structured = mcp_capability_guard_after_execute((string) $params->name, $structured);
 		}
 
 		return ['content' => [['type' => 'text', 'text' => json_encode($structured, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)]],

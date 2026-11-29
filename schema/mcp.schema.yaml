@@ -23,20 +23,6 @@ config:
         Public Cacti base URL used by MCP clients (for example
         https://cacti.example.com/cacti). HTTPS is required except for
         loopback hosts.
-    ability_enablement_policy:
-      type: object
-      description: >
-        Declarative policy controlling default ability exposure by namespace
-        (built-in cacti abilities default to exposed; third-party plugin
-        abilities default to hidden unless explicitly enabled).
-      properties:
-        builtin_default_exposed:
-          type: boolean
-          default: true
-        plugin_default_exposed:
-          type: boolean
-          default: false
-      additionalProperties: false
   additionalProperties: false
 
 state:

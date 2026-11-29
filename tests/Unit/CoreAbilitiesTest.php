@@ -217,7 +217,7 @@ namespace Tests\Unit {
 					],
 					[
 						'id' => '2', 'disabled' => 'on', 'name' => 'Remote Edge', 'notes' => '',
-						'status' => '4', 'timezone' => 'UTC', 'hostname' => 'poller2.example',
+						'status' => '3', 'timezone' => 'UTC', 'hostname' => 'poller2.example',
 						'total_time' => '4.2', 'max_time' => '8.0', 'min_time' => '2.0', 'avg_time' => '4.0',
 						'total_polls' => '50', 'processes' => '2', 'threads' => '4', 'sync_interval' => '7200',
 						'snmp' => '80', 'script' => '1', 'server' => '0',
@@ -225,18 +225,37 @@ namespace Tests\Unit {
 						'last_sync' => '2026-11-25 11:00:00', 'requires_sync' => 'on',
 						'dbpass' => 'remote-secret-pass', 'dbsslkey' => '/etc/ssl/private/remote.key',
 					],
+					[
+						'id' => '3', 'disabled' => '', 'name' => 'Heartbeat Poller', 'notes' => '',
+						'status' => '6', 'timezone' => 'UTC', 'hostname' => 'poller3.example',
+						'total_time' => '1.1', 'max_time' => '2.0', 'min_time' => '0.5', 'avg_time' => '1.0',
+						'total_polls' => '10', 'processes' => '1', 'threads' => '1', 'sync_interval' => '7200',
+						'snmp' => '10', 'script' => '0', 'server' => '0',
+						'last_update' => '2026-11-25 12:00:00', 'last_status' => '2026-11-25 12:00:00',
+						'last_sync' => '2026-11-25 11:00:00', 'requires_sync' => '',
+					],
 				],
+				// Cacti 1.2.31 get_allowed_trees() selects only id and name; metadata comes from graph_tree.
 				'trees' => [
-					['id' => '10', 'name' => 'Core Network', 'enabled' => 'on', 'locked' => '0', 'sort_type' => '1', 'sequence' => '1', 'last_modified' => '2026-11-26 01:00:00'],
-					['id' => '20', 'name' => 'Restricted Tree', 'enabled' => 'on', 'locked' => '1', 'sort_type' => '2', 'sequence' => '2', 'last_modified' => '2026-11-26 02:00:00'],
+					['id' => '10', 'name' => 'Core Network'],
+					['id' => '20', 'name' => 'Restricted Tree'],
+				],
+				'tree_meta' => [
+					['id' => '10', 'enabled' => 'on', 'locked' => '0', 'sort_type' => '1', 'sequence' => '1', 'last_modified' => '2026-11-26 01:00:00'],
+					['id' => '20', 'enabled' => '', 'locked' => '1', 'sort_type' => '2', 'sequence' => '2', 'last_modified' => '2026-11-26 02:00:00'],
 				],
 				'allowed_trees' => [
 					7  => [10],
 					10 => [10, 20],
 				],
+				// Cacti 1.2.31 get_allowed_graphs() omits graph_template_id; enrichment fetches it from graph_local.
 				'graphs' => [
-					['local_graph_id' => '101', 'title_cache' => 'Router1 - Traffic', 'host_id' => '1', 'description' => 'Router1', 'graph_template_id' => '5', 'template_name' => 'Interface - Traffic', 'width' => '600', 'height' => '200', 'snmp_query_id' => '1', 'snmp_index' => '10'],
-					['local_graph_id' => '102', 'title_cache' => 'Secret Host - CPU', 'host_id' => '99', 'description' => 'Secret Host', 'graph_template_id' => '6', 'template_name' => 'CPU Usage', 'width' => '600', 'height' => '200', 'snmp_query_id' => '0', 'snmp_index' => ''],
+					['local_graph_id' => '101', 'title_cache' => 'Router1 - Traffic', 'host_id' => '1', 'description' => 'Router1', 'template_name' => 'Interface - Traffic', 'width' => '600', 'height' => '200', 'snmp_query_id' => '1', 'snmp_index' => '10'],
+					['local_graph_id' => '102', 'title_cache' => 'Secret Host - CPU', 'host_id' => '99', 'description' => 'Secret Host', 'template_name' => 'CPU Usage', 'width' => '600', 'height' => '200', 'snmp_query_id' => '0', 'snmp_index' => ''],
+				],
+				'graph_meta' => [
+					['local_graph_id' => '101', 'graph_template_id' => '5'],
+					['local_graph_id' => '102', 'graph_template_id' => '6'],
 				],
 				'allowed_graphs' => [
 					7  => [101],
@@ -264,9 +283,17 @@ namespace Tests\Unit {
 						'template_name' => 'Load Average', 'host_description' => 'Unauthorized Host',
 					],
 				],
-				'settings' => [],
-				'queries'  => [],
-				'logs'     => [],
+				'settings'        => [],
+				'queries'         => [],
+				'logs'            => [],
+				'tables'          => [],
+				'columns'         => [],
+				'hooks'           => [],
+				'hooks_enabled'   => [],
+				'realms_written'  => [],
+				'enabled_plugins' => ['mcp' => true],
+				'affected_rows'   => 0,
+				'callbacks'       => [],
 			];
 			mcp_exposure_map(true);
 			$this->registry = mcp_registry();
@@ -343,12 +370,14 @@ namespace Tests\Unit {
 			$result = $this->registry->execute($this->principal(7), 'cacti-list-pollers', (object) ['filter' => 'state = "IDLE" AND disabled = false'], $this->audit)['result'];
 			$json   = (string) json_encode($result);
 
-			$this->assertCount(2, $result['pollers']);
+			$this->assertCount(3, $result['pollers']);
 			$this->assertSame('pollers/1', $result['pollers'][0]['name']);
 			$this->assertSame('IDLE', $result['pollers'][0]['state']);
 			$this->assertSame(false, $result['pollers'][0]['disabled']);
+			$this->assertSame('DOWN', $result['pollers'][1]['state']);
 			$this->assertSame(true, $result['pollers'][1]['disabled']);
 			$this->assertSame(true, $result['pollers'][1]['requiresSync']);
+			$this->assertSame('HEARTBEAT', $result['pollers'][2]['state']);
 
 			$this->assertStringNotContainsString('super-secret-db-pass', $json);
 			$this->assertStringNotContainsString('remote-secret-pass', $json);
@@ -362,6 +391,12 @@ namespace Tests\Unit {
 			$this->assertStringNotContainsString('dbsslkey', $lastQuery['sql']);
 			$this->assertStringContainsString("p.status = 2 AND p.disabled = ''", $lastQuery['sql']);
 
+			// Cacti POLLER_STATUS_DOWN (3) and POLLER_STATUS_HEARTBEAT (6) filter mapping.
+			$this->registry->execute($this->principal(7), 'cacti-list-pollers', (object) ['filter' => 'state = "DOWN"'], $this->audit);
+			$this->assertStringContainsString('p.status = 3', end($GLOBALS['mcp_unit_state']['queries'])['sql']);
+			$this->registry->execute($this->principal(7), 'cacti-list-pollers', (object) ['filter' => 'state = "HEARTBEAT"'], $this->audit);
+			$this->assertStringContainsString('p.status = 6', end($GLOBALS['mcp_unit_state']['queries'])['sql']);
+
 			// Filtering by credential column must be rejected
 			$this->expectException(AbilitiesError::class);
 			$this->registry->execute($this->principal(7), 'cacti-list-pollers', (object) ['filter' => 'dbpass = "x"'], $this->audit);
@@ -372,10 +407,23 @@ namespace Tests\Unit {
 			$this->assertCount(1, $result['trees']);
 			$this->assertSame('trees/10', $result['trees'][0]['name']);
 			$this->assertSame('Core Network', $result['trees'][0]['displayName']);
+			$this->assertTrue($result['trees'][0]['enabled']);
+			$this->assertFalse($result['trees'][0]['locked']);
+			$this->assertSame(1, $result['trees'][0]['sortType']);
+			$this->assertSame(1, $result['trees'][0]['sequence']);
+			$this->assertSame('2026-11-26T01:00:00Z', $result['trees'][0]['lastModifiedTime']);
 
-			// User 10 with realm 4 (Trees admin) and both trees allowed sees both.
+			// Metadata lookup only requested the authorized tree ID.
+			$metaQuery = end($GLOBALS['mcp_unit_state']['queries']);
+			$this->assertStringContainsString('FROM graph_tree', $metaQuery['sql']);
+			$this->assertSame([10], $metaQuery['params']);
+
+			// User 10 with realm 4 (Trees admin) and both trees allowed sees both with enriched metadata.
 			$adminResult = $this->registry->execute($this->principal(10), 'cacti-list-trees', new stdClass(), $this->audit)['result'];
 			$this->assertCount(2, $adminResult['trees']);
+			$this->assertFalse($adminResult['trees'][1]['enabled']);
+			$this->assertTrue($adminResult['trees'][1]['locked']);
+			$this->assertSame(2, $adminResult['trees'][1]['sortType']);
 
 			// User 8 without realm 7 or 4 is denied.
 			$this->expectException(AbilitiesError::class);
@@ -390,8 +438,15 @@ namespace Tests\Unit {
 			$this->assertSame('graphTemplates/5', $result['graphs'][0]['graphTemplate']);
 			$this->assertStringNotContainsString('Secret Host', (string) json_encode($result));
 
-			$lastQuery = end($GLOBALS['mcp_unit_state']['queries']);
-			$this->assertSame('gl.host_id = 1', $lastQuery['where']);
+			$graphQueries = array_values(array_filter(
+				$GLOBALS['mcp_unit_state']['queries'],
+				fn (array $q) => ($q['fn'] ?? '') === 'get_allowed_graphs'
+			));
+			$this->assertSame('gl.host_id = 1', end($graphQueries)['where']);
+
+			$metaQuery = end($GLOBALS['mcp_unit_state']['queries']);
+			$this->assertStringContainsString('FROM graph_local AS gl', $metaQuery['sql']);
+			$this->assertSame([101], $metaQuery['params']);
 
 			$this->expectException(AbilitiesError::class);
 			$this->registry->execute($this->principal(8), 'cacti-list-graphs', new stdClass(), $this->audit);
@@ -498,6 +553,188 @@ namespace Tests\Unit {
 			} catch (AbilitiesError $error) {
 				$this->assertSame('INVALID_PAGE_TOKEN', $error->reason);
 			}
+		}
+
+		public function testEnumerationAndEnrichmentFailuresPropagateInsteadOfEmptyPages() : void {
+			// Device list and single-device lookup throw RuntimeException when get_allowed_devices() returns false.
+			$GLOBALS['mcp_unit_state']['callbacks']['get_allowed_devices'] = fn () => false;
+
+			foreach (['cacti-list-devices', 'cacti-list-data-sources'] as $ability) {
+				try {
+					$this->registry->execute($this->principal(7), $ability, new stdClass(), $this->audit);
+					$this->fail('Expected RuntimeException for ' . $ability);
+				} catch (\RuntimeException $error) {
+					$this->assertSame('Device query failed', $error->getMessage());
+				}
+			}
+
+			try {
+				$this->registry->execute($this->principal(7), 'cacti-get-device', (object) ['name' => 'devices/1'], $this->audit);
+				$this->fail('Expected RuntimeException for cacti-get-device');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Device query failed', $error->getMessage());
+			}
+
+			// Multi-batch mcp_allowed_device_ids() throws when a later batch fails instead of returning partial IDs.
+			$batchCalls = 0;
+			$GLOBALS['mcp_unit_state']['callbacks']['get_allowed_devices'] = function () use (&$batchCalls) : array|false {
+				$batchCalls++;
+
+				if ($batchCalls === 1) {
+					return array_map(fn (int $i) => ['id' => (string) $i], range(1, 1000));
+				}
+
+				return false;
+			};
+
+			try {
+				mcp_allowed_device_ids(7);
+				$this->fail('Expected RuntimeException on second-batch failure');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Device query failed', $error->getMessage());
+			}
+			unset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_devices']);
+
+			// Tree and graph enumeration failures propagate.
+			$GLOBALS['mcp_unit_state']['callbacks']['get_allowed_trees'] = fn () => false;
+
+			try {
+				$this->registry->execute($this->principal(7), 'cacti-list-trees', new stdClass(), $this->audit);
+				$this->fail('Expected RuntimeException for cacti-list-trees');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Tree query failed', $error->getMessage());
+			}
+			unset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_trees']);
+
+			$GLOBALS['mcp_unit_state']['callbacks']['get_allowed_graphs'] = fn () => false;
+
+			try {
+				$this->registry->execute($this->principal(7), 'cacti-list-graphs', new stdClass(), $this->audit);
+				$this->fail('Expected RuntimeException for cacti-list-graphs');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Graph query failed', $error->getMessage());
+			}
+			unset($GLOBALS['mcp_unit_state']['callbacks']['get_allowed_graphs']);
+
+			// Tree and graph metadata enrichment failures propagate.
+			$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = fn (string $sql) => str_contains($sql, 'FROM graph_tree') ? false : [];
+
+			try {
+				$this->registry->execute($this->principal(7), 'cacti-list-trees', new stdClass(), $this->audit);
+				$this->fail('Expected RuntimeException for tree metadata query failure');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Tree metadata query failed', $error->getMessage());
+			}
+
+			$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = fn (string $sql) => str_contains($sql, 'FROM graph_local') ? false : [];
+
+			try {
+				$this->registry->execute($this->principal(7), 'cacti-list-graphs', new stdClass(), $this->audit);
+				$this->fail('Expected RuntimeException for graph metadata query failure');
+			} catch (\RuntimeException $error) {
+				$this->assertSame('Graph metadata query failed', $error->getMessage());
+			}
+			unset($GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared']);
+
+			// Empty enrichment lists return empty without querying.
+			$this->assertSame([], mcp_enrich_tree_rows([]));
+			$this->assertSame([], mcp_enrich_graph_rows([]));
+		}
+
+		public function testClogRedactsPemPrivateKeyBlocksMixedQuotesAndTruncatesUtf8Cleanly() : void {
+			// Mixed-quoted assignment and whitespace-separated credential values are fully redacted.
+			$this->assertSame('DB_PASS=[redacted]', mcp_redact_log_line('DB_PASS=alpha"bravo charlie"'));
+			$this->assertSame('DB_PASS=[redacted] host=db', mcp_redact_log_line('DB_PASS=alpha"bravo charlie"delta host=db'));
+			$this->assertSame('DB_PASS=[redacted]; host=db', mcp_redact_log_line("DB_PASS=alpha'bravo \"charlie\"'delta; host=db"));
+			$this->assertSame('DB_PASS=[redacted]', mcp_redact_log_line('DB_PASS=alpha"unclosed secret tail'));
+			$this->assertSame('password [redacted] host=db', mcp_redact_log_line('password alpha"bravo charlie" host=db'));
+			$this->assertSame('password [redacted]', mcp_redact_log_line("password alpha'unclosed secret tail"));
+
+			// Wholly-quoted and plain unquoted cases remain unchanged.
+			$this->assertSame('DB_PASS="[redacted]"', mcp_redact_log_line('DB_PASS="alpha bravo"'));
+			$this->assertSame('DB_PASS=[redacted]', mcp_redact_log_line('DB_PASS=alpha'));
+
+			// Inline complete, unclosed, and trailing PEM private key markers are redacted.
+			$this->assertSame(
+				'key=[redacted]',
+				mcp_redact_log_line('key=-----BEGIN PRIVATE KEY-----MIIEvQIBADAN-----END PRIVATE KEY-----')
+			);
+			$this->assertSame(
+				'2026-11-26 10:00:00 - ERROR [redacted]',
+				mcp_redact_log_line('2026-11-26 10:00:00 - ERROR -----BEGIN RSA PRIVATE KEY-----')
+			);
+			$this->assertSame(
+				'[redacted]',
+				mcp_redact_log_line('trailingBase64==-----END EC PRIVATE KEY-----')
+			);
+
+			// Multi-line PEM private key block inside window is redacted completely including body lines.
+			$logFile = $this->tempDir . '/pem.log';
+			file_put_contents($logFile, implode("\n", [
+				'2026-11-26 10:00:00 - INFO before key',
+				'-----BEGIN PRIVATE KEY-----',
+				'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCsecretBodyOne',
+				'QWERTYUIOPASDFGHJKLZXCVBNM1234567890secretBodyTwo==',
+				'-----END PRIVATE KEY-----',
+				'2026-11-26 10:00:01 - INFO after key',
+			]) . "\n");
+			$GLOBALS['mcp_unit_state']['settings']['path_cactilog'] = $logFile;
+
+			$full     = $this->registry->execute($this->principal(7), 'cacti-get-clog', (object) ['lines' => 20], $this->audit)['result'];
+			$fullText = implode("\n", $full['lines']);
+			$this->assertStringContainsString('before key', $fullText);
+			$this->assertStringContainsString('after key', $fullText);
+			$this->assertStringNotContainsString('BEGIN PRIVATE KEY', $fullText);
+			$this->assertStringNotContainsString('END PRIVATE KEY', $fullText);
+			$this->assertStringNotContainsString('secretBodyOne', $fullText);
+			$this->assertStringNotContainsString('secretBodyTwo', $fullText);
+
+			// Search cannot act as an oracle against PEM body lines.
+			$oracle = $this->registry->execute($this->principal(7), 'cacti-get-clog', (object) ['search' => 'secretBodyOne'], $this->audit)['result'];
+			$this->assertSame(0, $oracle['count']);
+
+			// Block whose BEGIN header precedes the maxBytes tail window is still redacted in full.
+			$windowTail = mcp_read_clog_tail($logFile, 20, 'ALL', '', 130);
+			$windowText = implode("\n", $windowTail['lines']);
+			$this->assertTrue($windowTail['truncated']);
+			$this->assertStringContainsString('after key', $windowText);
+			$this->assertStringNotContainsString('secretBodyOne', $windowText);
+			$this->assertStringNotContainsString('secretBodyTwo', $windowText);
+			$this->assertStringNotContainsString('END PRIVATE KEY', $windowText);
+
+			// Unclosed PEM block (missing END footer) fails closed through EOF, and single-line PEM in file does not leak into following lines.
+			$unclosedLog = $this->tempDir . '/pem_unclosed.log';
+			file_put_contents($unclosedLog, implode("\n", [
+				'2026-11-26 10:00:00 - INFO inline -----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----',
+				'2026-11-26 10:00:01 - INFO ok',
+				"-----BEGIN PRI\u{200B}VATE KEY-----",
+				'unclosedSecretBodyLine999',
+			]) . "\n");
+			$unclosedRes  = mcp_read_clog_tail($unclosedLog, 10);
+			$unclosedText = implode("\n", $unclosedRes['lines']);
+			$this->assertStringContainsString('INFO inline [redacted]', $unclosedText);
+			$this->assertStringContainsString('INFO ok', $unclosedText);
+			$this->assertStringNotContainsString('unclosedSecretBodyLine999', $unclosedText);
+
+			// UTF-8 byte truncation never splits 2-, 3-, or 4-byte characters and encodes cleanly to JSON.
+			$cases = [
+				str_repeat('a', MCP_CLOG_MAX_LINE_LENGTH - 1) . 'é',
+				str_repeat('a', MCP_CLOG_MAX_LINE_LENGTH - 2) . '€',
+				str_repeat('a', MCP_CLOG_MAX_LINE_LENGTH - 3) . '😀',
+				str_repeat('a', MCP_CLOG_MAX_LINE_LENGTH - 2) . 'é' . 'x',
+			];
+
+			foreach ($cases as $utf8Line) {
+				$redacted = mcp_redact_log_line($utf8Line);
+				$this->assertTrue(mb_check_encoding($redacted, 'UTF-8'));
+				$this->assertIsString(json_encode($redacted, JSON_THROW_ON_ERROR));
+				$this->assertStringEndsWith('...', $redacted);
+				$this->assertLessThanOrEqual(MCP_CLOG_MAX_LINE_LENGTH + 3, strlen($redacted));
+			}
+
+			$this->assertSame('', mcp_utf8_byte_truncate('abc', 0));
+			$this->assertSame('abc', mcp_utf8_byte_truncate('abc', 10));
+			$this->assertSame('', mcp_utf8_byte_truncate("\x80\x80\x80", 2));
 		}
 	}
 }
