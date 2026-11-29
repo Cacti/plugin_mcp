@@ -89,22 +89,23 @@ jobs:
       - name: Enforce 85% line coverage threshold
         if: matrix.php == '8.4'
         run: |
-          php -r '
-            $xml = simplexml_load_file("coverage/clover.xml");
-            if ($xml === false || !isset($xml->project->metrics)) {
-              fwrite(STDERR, "Unable to parse coverage/clover.xml\n");
-              exit(1);
-            }
-            $m = $xml->project->metrics;
-            $statements = (int) $m["statements"];
-            $covered = (int) $m["coveredstatements"];
-            $pct = $statements > 0 ? ($covered / $statements) * 100.0 : 0.0;
-            printf("Measured line coverage: %.2f%% (%d/%d statements)\n", $pct, $covered, $statements);
-            if ($pct < 85.0) {
-              fwrite(STDERR, sprintf("Coverage %.2f%% is below required 85.00%% threshold\n", $pct));
-              exit(1);
-            }
-          '
+          php <<'PHP'
+          <?php
+          $xml = simplexml_load_file("coverage/clover.xml");
+          if ($xml === false || !isset($xml->project->metrics)) {
+            fwrite(STDERR, "Unable to parse coverage/clover.xml\n");
+            exit(1);
+          }
+          $m = $xml->project->metrics;
+          $statements = (int) $m["statements"];
+          $covered = (int) $m["coveredstatements"];
+          $pct = $statements > 0 ? ($covered / $statements) * 100.0 : 0.0;
+          printf("Measured line coverage: %.2f%% (%d/%d statements)\n", $pct, $covered, $statements);
+          if ($pct < 85.0) {
+            fwrite(STDERR, sprintf("Coverage %.2f%% is below required 85.00%% threshold\n", $pct));
+            exit(1);
+          }
+          PHP
       - name: Upload coverage report
         if: matrix.php == '8.4'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
