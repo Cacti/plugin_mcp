@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 </h1>
 
 <p align="center">
-	<a href="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+	<a href="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 	<a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="Licencija: GPL-2.0-or-later"></a>
 	<img src="https://img.shields.io/badge/Cacti-1.2.31%2B-2e7d32" alt="Cacti 1.2.31+">
 	<img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&amp;logoColor=white" alt="PHP 8.2+">
@@ -36,7 +36,7 @@ Autori priključaka mogu registrirati vlastite sposobnosti samo za čitanje pute
 `abilities_register`, nakon čega se MCP klijentima prikazuju kao alati bez ikakva
 protokolnog koda.
 
-**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
+**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
 
 Danas dostupno:
 
@@ -132,7 +132,7 @@ nazivi područja, domena prijevoda i URL-ovi rabe `mcp`.
 
 Preuzmite obje datoteke u isti direktorij i iz njega pokrenite naredbu.
 
-[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+[mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -148,7 +148,7 @@ kopiji.
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>

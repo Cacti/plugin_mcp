@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 </h1>
 
 <p align="center">
-	<a href="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+	<a href="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 	<a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="授權條款：GPL-2.0-or-later"></a>
 	<img src="https://img.shields.io/badge/Cacti-1.2.31%2B-2e7d32" alt="Cacti 1.2.31+">
 	<img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&amp;logoColor=white" alt="PHP 8.2+">
@@ -28,7 +28,7 @@ Cacti MCP 是一款 Cacti 外掛程式，可讓 AI 用戶端透過具名且經�
 
 外掛程式作者可透過 `abilities_register` 掛鉤註冊自己的唯讀能力，這些能力無需任何通訊協定程式碼，即可在 MCP 用戶端中顯示為工具。
 
-**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
+**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
 
 目前已提供：
 
@@ -88,7 +88,7 @@ Cacti MCP 是一款 Cacti 外掛程式，可讓 AI 用戶端透過具名且經�
 
 將兩個檔案下載到同一個目錄，然後在該目錄中執行指令。
 
-[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+[mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -101,7 +101,7 @@ GitHub 自動產生的原始碼封存檔會使用不同的頂層目錄名稱。�
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>
