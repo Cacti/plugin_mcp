@@ -86,6 +86,8 @@ Idinga i-Cacti 1.2.31 noma yakamuva, i-PHP 8.2 noma yakamuva, kanye ne-poller en
 
 Uhla lwemibhalo lwe-plugin kufanele lubizwe ngokuthi `mcp`, hhayi `plugin_mcp`. I-slug ye-plugin, amagama ezindawo, isizinda sokuhumusha, kanye nama-URL konke kusebenzisa i-`mcp`.
 
+Landa womabili amafayela kufolda efanayo, bese usebenzisa umyalo ukuleyo folda.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

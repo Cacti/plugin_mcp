@@ -86,6 +86,8 @@ Cacti MCP เป็นปลั๊กอินของ Cacti ที่ช่ว
 
 ไดเรกทอรีของปลั๊กอินต้องตั้งชื่อว่า `mcp` ไม่ใช่ `plugin_mcp` ทั้ง slug ของปลั๊กอิน ชื่อ realm โดเมนคำแปล และ URL ล้วนใช้ `mcp`
 
+ดาวน์โหลดไฟล์ทั้งสองไว้ในไดเรกทอรีเดียวกัน แล้วเรียกใช้คำสั่งจากไดเรกทอรีนั้น
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

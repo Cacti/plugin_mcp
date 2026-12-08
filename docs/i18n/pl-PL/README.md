@@ -86,6 +86,8 @@ Wymaga systemu Cacti w wersji 1.2.31 lub nowszej, PHP 8.2 lub nowszego oraz gł�
 
 Katalog wtyczki musi nosić nazwę `mcp`, a nie `plugin_mcp`. Identyfikator (slug) wtyczki, nazwy uprawnień (realms), domena tłumaczeń oraz adresy URL używają nazwy `mcp`.
 
+Pobierz oba pliki do tego samego katalogu i uruchom w nim polecenie.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

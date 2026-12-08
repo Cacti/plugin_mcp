@@ -86,6 +86,8 @@ Cacti 1.2.31 ወይም ከዚያ በላይ፣ PHP 8.2 ወይም ከዚያ በላ
 
 የተሰኪው ማውጫ `plugin_mcp` ሳይሆን `mcp` ተብሎ መሰየም አለበት። የተሰኪው ስለግ፣ የግዛት ስሞች፣ የትርጉም ጎራ እና URLs ሁሉም `mcp` ይጠቀማሉ።
 
+ሁለቱንም ፋይሎች ወደ አንድ ማውጫ ያውርዱ። ከዚያ ትዕዛዙን በዚያው ማውጫ ያሂዱ።
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

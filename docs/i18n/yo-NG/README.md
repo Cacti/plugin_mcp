@@ -88,6 +88,8 @@ Gbogbo àwọn agbára `cacti-list-*` mẹ́fẹ̀ẹ̀fà máa ń dá àwọn o
 
 Orúkọ àpò ohun èlò àfikún náà gbọ́dọ̀ jẹ́ `mcp`, kì í ṣe `plugin_mcp`. Àmì-ìdánimọ̀ ohun èlò àfikún, àwọn orúkọ agbègbè, agbègbè ìtúmọ̀, àti àwọn URL gbogbo wọn ń lo `mcp`.
 
+Ṣe àgbàsílẹ̀ àwọn fáìlì méjèèjì sínú fódà kan náà, kí o sì ṣiṣẹ́ àṣẹ náà láti inú fódà yẹn.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -137,6 +137,8 @@ eklenti kimlik doğrulamayı reddeder.
 Eklenti dizininin adı `plugin_mcp` değil `mcp` olmalıdır. Eklenti kısa adı, yetki
 alanı adları, çeviri alanı ve URL'lerin tümü `mcp` kullanır.
 
+Her iki dosyayı da aynı dizine indirin ve komutu o dizinden çalıştırın.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

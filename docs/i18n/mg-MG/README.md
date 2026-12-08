@@ -120,6 +120,8 @@ fanamarinana maha-izy azy ao amin'ny Cacti; mandà tsy hanamarina ny plugin raha
 Ny lahatahiry misy ny plugin dia tsy maintsy mitondra ny anarana `mcp`, fa tsy `plugin_mcp`. Ny slug an'ny plugin, ny anaran'ny faritra,
 ny sehatra fandikan-teny, ary ny URL rehetra dia samy mampiasa `mcp`.
 
+Alao ao amin’ny lahatahiry iray ihany ireo rakitra roa, ary tanteraho ao amin’io lahatahiry io ny baiko.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

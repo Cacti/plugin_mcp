@@ -112,6 +112,8 @@ Cacti MCP হলো একটি Cacti প্লাগইন যা এআই (A
 প্লাগইন ডিরেক্টরির নাম অবশ্যই `mcp` হতে হবে, `plugin_mcp` নয়। প্লাগইন স্লাগ, রিয়েলমের নাম,
 অনুবাদ ডোমেইন এবং ইউআরএল সবক্ষেত্রেই `mcp` ব্যবহৃত হয়।
 
+দুটি ফাইল একই ডিরেক্টরিতে ডাউনলোড করুন এবং সেই ডিরেক্টরি থেকে কমান্ডটি চালান।
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

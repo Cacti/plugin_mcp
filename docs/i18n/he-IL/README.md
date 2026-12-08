@@ -122,6 +122,8 @@ Cacti MCP הוא תוסף ל-Cacti המאפשר ללקוחות AI לקרוא א�
 תיקיית התוסף חייבת להיקרא `mcp`, ולא `plugin_mcp`. מזהה התוסף, שמות תחומי ההרשאה,
 תחום התרגום וכתובות ה-URL משתמשים כולם ב-`mcp`.
 
+הורידו את שני הקבצים לאותה תיקייה והריצו את הפקודה מתוך אותה תיקייה.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -108,6 +108,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 يجب أن يكون اسم مجلد الإضافة `mcp` وليس `plugin_mcp`. فالمعرّف المختصر للإضافة وأسماء النطاقات ونطاق الترجمة وعناوين URL كلها تستخدم `mcp`.
 
+نزّل الملفين في المجلد نفسه، ثم نفّذ الأمر من ذلك المجلد.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

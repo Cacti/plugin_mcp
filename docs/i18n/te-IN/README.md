@@ -86,6 +86,8 @@ Cacti 1.2.31 లేదా ఆ తర్వాతది, PHP 8.2 లేదా ఆ
 
 ప్లగిన్ డైరెక్టరీ పేరు `plugin_mcp` అని కాకుండా `mcp` అని ఉండాలి. ప్లగిన్ స్లగ్, రెల్మ్ పేర్లు, అనువాద డొమైన్ మరియు URLలు అన్నీ `mcp` నే ఉపయోగిస్తాయి.
 
+రెండు ఫైళ్లను ఒకే డైరెక్టరీలోకి డౌన్‌లోడ్ చేసి, ఆ డైరెక్టరీ నుంచే ఆదేశాన్ని అమలు చేయండి.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

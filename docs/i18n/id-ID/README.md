@@ -139,6 +139,8 @@ autentikasi apabila fitur tersebut dinonaktifkan.
 Direktori plugin harus dinamai `mcp`, bukan `plugin_mcp`. Slug plugin, nama
 realm, domain terjemahan, dan URL semuanya menggunakan `mcp`.
 
+Unduh kedua berkas ke direktori yang sama, lalu jalankan perintah dari direktori tersebut.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -86,6 +86,8 @@ Cacti 1.2.31 அல்லது அதற்குப் பிந்தைய�
 
 செருகுநிரல் கோப்பகத்திற்கு `plugin_mcp` என்று இல்லாமல் `mcp` என்று பெயரிடப்பட வேண்டும். செருகுநிரல் ஸ்லக், பகுதிப் பெயர்கள், மொழிபெயர்ப்புத் தளம் மற்றும் URLகள் அனைத்தும் `mcp` ஐப் பயன்படுத்துகின்றன.
 
+இரண்டு கோப்புகளையும் ஒரே கோப்பகத்தில் பதிவிறக்கி, அந்தக் கோப்பகத்திலிருந்து கட்டளையை இயக்கவும்.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

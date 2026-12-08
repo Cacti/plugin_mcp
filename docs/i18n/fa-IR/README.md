@@ -86,6 +86,8 @@ Cacti MCP یک افزونه برای Cacti است که به کلاینت‌ها�
 
 نام پوشه افزونه باید `mcp` باشد، نه `plugin_mcp`. نام کوتاه افزونه، نام قلمروها، دامنه ترجمه و نشانی‌ها همگی از `mcp` استفاده می‌کنند.
 
+هر دو فایل را در یک پوشه دانلود کنید و دستور را از همان پوشه اجرا کنید.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

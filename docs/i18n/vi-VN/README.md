@@ -86,6 +86,8 @@ Yêu cầu Cacti 1.2.31 trở lên, PHP 8.2 trở lên và main poller. Tính n�
 
 Thư mục plugin phải được đặt tên là `mcp`, không phải `plugin_mcp`. Slug của plugin, tên realm, miền dịch thuật (translation domain) và các URL đều sử dụng `mcp`.
 
+Tải cả hai tệp xuống cùng một thư mục rồi chạy lệnh từ thư mục đó.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

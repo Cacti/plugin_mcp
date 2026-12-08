@@ -125,6 +125,8 @@ autentifikacija mora biti uključena; dodatak odbija autentifikaciju kada je ona
 Direktorij dodatka mora se zvati `mcp`, a ne `plugin_mcp`. Kratki naziv dodatka, nazivi
 oblasti, domena prijevoda i URL adrese koriste `mcp`.
 
+Preuzmite obje datoteke u isti direktorij i u njemu pokrenite naredbu.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

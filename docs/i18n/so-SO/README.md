@@ -137,6 +137,8 @@ Xaqiijinta aqoonsiga Cacti waa in la shidaa; kordhintu way diiddaa inay xaqiijis
 Faylka galka kordhinta waa in loo bixiyaa `mcp`, ee ma aha `plugin_mcp`. Magaca gaaban ee kordhinta,
 magacyada qaybaha, bogga tarjumaadda, iyo URL-yada dhammaantood waxay isticmaalaan `mcp`.
 
+Labada fayl ku soo dejiso isla galka, ka dibna amarka ka fuli galkaas.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

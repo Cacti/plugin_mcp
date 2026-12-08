@@ -88,6 +88,8 @@ Cacti MCP هي إضافة (plugin) لنظام Cacti تُمكّن عملاء ال
 
 يجب أن يكون اسم مجلد الإضافة `mcp` وليس `plugin_mcp`. فالمعرّف المختصر للإضافة، وأسماء المجالات، ونطاق الترجمة، وعناوين URL تعتمد جميعها على `mcp`.
 
+نزّل الملفين في المجلد نفسه، ثم نفّذ الأمر من ذلك المجلد.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

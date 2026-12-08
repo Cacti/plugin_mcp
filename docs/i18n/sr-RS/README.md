@@ -131,6 +131,8 @@ Cacti MCP је Cacti додатак који омогућава AI клијен�
 Директоријум додатка мора се звати `mcp`, а не `plugin_mcp`. Кратки назив додатка, називи
 области, домен превода и URL адресе користе `mcp`.
 
+Преузмите обе датотеке у исти директоријум и из њега покрените наредбу.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

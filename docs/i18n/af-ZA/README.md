@@ -129,6 +129,8 @@ moet geaktiveer wees; die inprop weier om te verifieer wanneer dit af is.
 Die inpropgids moet `mcp` heet, nie `plugin_mcp` nie. Die inprop-slug, gebiedname,
 vertalingsdomein en URL's gebruik almal `mcp`.
 
+Laai albei lêers na dieselfde gids af en voer die opdrag in daardie gids uit.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

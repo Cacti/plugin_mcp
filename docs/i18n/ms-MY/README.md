@@ -137,6 +137,8 @@ apabila ia dimatikan.
 Direktori pemalam mesti dinamakan `mcp`, bukan `plugin_mcp`. Slug pemalam, nama
 realm, domain terjemahan dan URL semuanya menggunakan `mcp`.
 
+Muat turun kedua-dua fail ke direktori yang sama dan jalankan arahan dari direktori tersebut.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

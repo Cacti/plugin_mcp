@@ -130,6 +130,8 @@ sustava Cacti mora biti uključena; priključak odbija autentifikaciju kada je i
 Direktorij priključka mora se zvati `mcp`, a ne `plugin_mcp`. Kratki naziv priključka,
 nazivi područja, domena prijevoda i URL-ovi rabe `mcp`.
 
+Preuzmite obje datoteke u isti direktorij i iz njega pokrenite naredbu.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

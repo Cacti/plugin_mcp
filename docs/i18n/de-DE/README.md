@@ -136,6 +136,8 @@ Plugin die Authentifizierung.
 Das Plugin-Verzeichnis muss `mcp` heißen, nicht `plugin_mcp`. Plugin-Slug,
 Realm-Namen, Übersetzungsdomäne und URLs verwenden durchgängig `mcp`.
 
+Laden Sie beide Dateien in dasselbe Verzeichnis herunter und führen Sie den Befehl dort aus.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -86,6 +86,8 @@ Cacti MCP 是一个 Cacti 插件，可让 AI 客户端通过称为“能力”�
 
 插件目录必须命名为 `mcp`，而不是 `plugin_mcp`。插件短名称（slug）、权限域名称、翻译域及 URL 均使用 `mcp`。
 
+将两个文件下载到同一目录，然后在该目录中运行命令。
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

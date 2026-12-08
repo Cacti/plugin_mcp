@@ -86,6 +86,8 @@ Cacti MCP ایک Cacti پلگ ان ہے جو AI کلائنٹس کو نامزد �
 
 پلگ ان کی ڈائریکٹری کا نام `mcp` ہونا ضروری ہے، `plugin_mcp` نہیں۔ پلگ ان سلگ، ریم کے نام، ترجمے کا ڈومین، اور URLs سب `mcp` استعمال کرتے ہیں۔
 
+دونوں فائلیں ایک ہی ڈائریکٹری میں ڈاؤن لوڈ کریں اور اسی ڈائریکٹری سے کمانڈ چلائیں۔
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

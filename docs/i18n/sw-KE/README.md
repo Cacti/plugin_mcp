@@ -131,6 +131,8 @@ lazima uwe umewezeshwa; programu-jalizi hukataa kuthibitisha unapokuwa umezimwa.
 Saraka ya programu-jalizi lazima iitwe `mcp`, si `plugin_mcp`. Jina fupi la programu-jalizi, majina ya maeneo,
 kikoa cha tafsiri, na URL zote hutumia `mcp`.
 
+Pakua faili zote mbili kwenye saraka moja, kisha endesha amri ukiwa katika saraka hiyo.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

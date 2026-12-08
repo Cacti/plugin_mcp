@@ -134,6 +134,8 @@ den är avstängd.
 Tilläggskatalogen måste heta `mcp`, inte `plugin_mcp`. Tilläggets slug,
 realmnamn, översättningsdomän och URL:er använder alla `mcp`.
 
+Hämta båda filerna till samma katalog och kör kommandot där.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

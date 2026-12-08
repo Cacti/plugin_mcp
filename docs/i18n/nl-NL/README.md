@@ -131,6 +131,8 @@ moet zijn ingeschakeld; de plug-in weigert te authenticeren wanneer deze is uitg
 De plug-inmap moet `mcp` heten, niet `plugin_mcp`. De plug-inslug, realm-namen,
 vertaaldomein en URL's gebruiken allemaal `mcp`.
 
+Download beide bestanden naar dezelfde map en voer de opdracht vanuit die map uit.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

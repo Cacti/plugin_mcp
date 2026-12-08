@@ -86,6 +86,8 @@ Cacti MCP 是一款 Cacti 外掛程式，可讓 AI 用戶端透過具名且經�
 
 外掛程式目錄必須命名為 `mcp`，而非 `plugin_mcp`。外掛程式識別名稱、權限領域名稱、翻譯網域及 URL 皆使用 `mcp`。
 
+將兩個檔案下載到同一個目錄，然後在該目錄中執行指令。
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

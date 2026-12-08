@@ -128,6 +128,8 @@ Cacti MCP — это плагин для Cacti, позволяющий ИИ-кл
 Каталог плагина должен называться `mcp`, а не `plugin_mcp`. Идентификатор
 плагина, названия областей прав, домен переводов и URL используют `mcp`.
 
+Скачайте оба файла в один каталог и выполните команду из этого каталога.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

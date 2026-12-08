@@ -86,6 +86,8 @@ Requer Cacti 1.2.31 ou posterior, PHP 8.2 ou posterior e o poller principal. A a
 
 O diretório do plugin deve se chamar `mcp`, e não `plugin_mcp`. O slug do plugin, os nomes de realms, o domínio de tradução e as URLs usam todos `mcp`.
 
+Baixe os dois arquivos no mesmo diretório e execute o comando nesse diretório.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

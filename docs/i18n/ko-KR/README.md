@@ -125,6 +125,8 @@ Cacti 1.2.31 이상, PHP 8.2 이상 및 메인 폴러(main poller)가 필요합�
 플러그인 디렉터리 이름은 `plugin_mcp`가 아니라 반드시 `mcp`여야 합니다. 플러그인
 슬러그, 영역 이름, 번역 도메인 및 URL 모두 `mcp`를 사용합니다.
 
+두 파일을 같은 디렉터리에 다운로드한 다음 해당 디렉터리에서 명령을 실행하세요.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -86,6 +86,8 @@ Cacti 1.2.31 以降、PHP 8.2 以降、およびメインポーラーが必要�
 
 プラグインディレクトリ名は `plugin_mcp` ではなく `mcp` にする必要があります。プラグインスラッグ、レルム名、翻訳ドメイン、URL はすべて `mcp` を使用します。
 
+両方のファイルを同じディレクトリにダウンロードし、そのディレクトリでコマンドを実行してください。
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

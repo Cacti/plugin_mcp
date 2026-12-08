@@ -138,6 +138,8 @@ La directory del plugin deve chiamarsi `mcp`, non `plugin_mcp`. Lo slug del
 plugin, i nomi dei realm, il dominio di traduzione e gli URL utilizzano tutti
 `mcp`.
 
+Scaricare entrambi i file nella stessa directory ed eseguire il comando da quella directory.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

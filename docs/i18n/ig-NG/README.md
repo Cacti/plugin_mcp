@@ -127,6 +127,8 @@ nkwenye njirimara Cacti; ngwa mgbakwunye ahụ na-ajụ ịkwado njirimara mgbe 
 A ga-akpọrịrị folda ngwa mgbakwunye ahụ `mcp`, ọ bụghị `plugin_mcp`. Aha nkenke ngwa mgbakwunye, aha mpaghara ikike,
 ngalaba ntụgharị asụsụ, na URL niile na-eji `mcp`.
 
+Budata faịlụ abụọ ahụ n’otu folda, wee si na folda ahụ mee iwu a.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

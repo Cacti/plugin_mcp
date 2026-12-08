@@ -133,6 +133,8 @@ kugomba kuba gufunguye; umugereka wanga kwemeza umwirondoro iyo gufunzwe.
 Ububiko bw'umugereka bugomba kwitwa `mcp`, atari `plugin_mcp`. Izina rigufi ry'umugereka, amazina y'imbibi,
 urubuga rw'ubuhinduzi, n'ama-URL byose bikoresha `mcp`.
 
+Kurura amadosiye yombi uyashyire mu bubiko bumwe, hanyuma ukorere itegeko muri ubwo bubiko.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

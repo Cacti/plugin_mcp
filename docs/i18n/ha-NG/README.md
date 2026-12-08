@@ -88,6 +88,8 @@ Yana buƙatar Cacti 1.2.31 ko sama da haka, PHP 8.2 ko sama da haka, da kuma mai
 
 Dole ne a sanya wa kundin plugin ɗin suna `mcp`, ba `plugin_mcp` ba. Sunan gajere na plugin, sunayen realm, yankin fassara, da URLs duk suna amfani da `mcp`.
 
+Sauke fayilolin biyu cikin kundin fayiloli ɗaya, sannan ka gudanar da umarnin daga wannan kundin.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

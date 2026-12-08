@@ -137,6 +137,8 @@ nakapatay ito.
 Ang direktoryo ng plugin ay dapat pangalanang `mcp`, hindi `plugin_mcp`. Ang slug ng plugin,
 mga pangalan ng realm, domain ng pagsasalin, at mga URL ay pawang gumagamit ng `mcp`.
 
+I-download ang dalawang file sa iisang direktoryo at patakbuhin ang command mula roon.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

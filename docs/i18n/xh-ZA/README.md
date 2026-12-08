@@ -123,6 +123,8 @@ lwe-Cacti kufuneka luvulwe; i-plugin iyala ukuqinisekisa xa luvaliwe.
 Uvimba weefayili we-plugin kufuneka ubizwe ngokuba yi-`mcp`, hayi `plugin_mcp`. I-slug ye-plugin,
 amagama eendawo zolawulo, indawo yenguqulelo, kunye nee-URL zonke zisebenzisa u-`mcp`.
 
+Khuphela zombini iifayile kwifolda enye, uze usebenzise umyalelo ukuloo folda.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console

@@ -88,6 +88,8 @@ Nécessite Cacti 1.2.31 ou une version ultérieure, PHP 8.2 ou une version ulté
 
 Le répertoire de l'extension doit s'appeler `mcp`, et non `plugin_mcp`. Le slug de l'extension, les noms des domaines, le domaine de traduction et les URL utilisent tous `mcp`.
 
+Téléchargez les deux fichiers dans le même répertoire et exécutez la commande depuis ce répertoire.
+
 [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
