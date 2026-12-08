@@ -3,7 +3,7 @@
 
 # Cacti 1.2.31 on Apache with mod_php. Base image pinned by index digest
 # (docker buildx imagetools inspect php:8.2-apache); Dependabot bumps it.
-FROM php:8.2-apache@sha256:81af315d350bc9a59794cc3b353b9c772062a34a1300138274532f221f854cc5
+FROM php:8.2-apache@sha256:b984866993ba8189f1df9f4fc4a09be9ad7603fd27b20e42a693c830f751f98d
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
