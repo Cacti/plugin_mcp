@@ -8,6 +8,15 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
+function registerHyphenatedAbility(\AbilitiesRegistrar $registrar) : void {
+	$registrar->register('site-tools-list-items', [
+		'label' => 'List site items', 'description' => '', 'category' => 'inventory',
+		'input_schema' => mcp_object_schema([]), 'output_schema' => mcp_object_schema([]),
+		'annotations' => ['readOnly' => true, 'destructive' => false, 'idempotent' => true],
+		'permission' => static fn (int $user) => $user === 1, 'execute' => static fn () => [],
+	]);
+}
+
 final class IntegrationsTest extends TestCase {
 	protected function setUp() : void {
 		date_default_timezone_set('UTC');
@@ -322,12 +331,19 @@ final class IntegrationsTest extends TestCase {
 		$GLOBALS['mcp_unit_state']['settings']['auth_method'] = '1';
 		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared'] = fn () => 25;
 		$GLOBALS['mcp_unit_state']['realms'] = [1 => [125, 15], 2 => [125, 3], 3 => [15]];
+		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static function (string $sql) : array {
+			if (str_contains($sql, 'FROM plugin_hooks')) {
+				return [['name' => 'site-tools', 'file' => 'setup.php', 'function' => __NAMESPACE__ . '\\registerHyphenatedAbility']];
+			}
+			return str_contains($sql, 'FROM plugin_mcp_ability') ? [['id' => 'site-tools-list-items', 'exposed' => '1']] : [];
+		};
 		mcp_exposure_map(true);
 		$this->assertSame([], ($descriptor['handlers']['list'])([]));
 		$this->assertSame([], ($descriptor['handlers']['list'])(['user_id' => 3]));
 		$this->assertNull(($descriptor['handlers']['get'])('cacti-get-system-info', ['user_id' => 2]));
 		$listed = ($descriptor['handlers']['list'])(['user_id' => 1]);
 		$this->assertNotEmpty($listed);
+		$this->assertSame('site-tools', array_column($listed, 'namespace', 'id')['site-tools-list-items']);
 		$ids = array_column($listed, 'id');
 		$this->assertContains('cacti-get-system-info', $ids);
 

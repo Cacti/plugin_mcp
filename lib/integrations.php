@@ -561,7 +561,7 @@ function mcp_api_list_abilities(array $context = []) : array {
 
 	require_once __DIR__ . '/providers.php';
 	$items = [];
-	foreach (mcp_registry()->discover(['user_id' => $userId, 'scopes' => ['abilities:read']]) as $ability) {
+	foreach (mcp_registry()->discover(['user_id' => $userId, 'scopes' => ['abilities:read']], true) as $ability) {
 		$id = $ability['id'];
 		$items[] = [
 			'id'          => $id,
@@ -569,7 +569,7 @@ function mcp_api_list_abilities(array $context = []) : array {
 			'label'       => $ability['label'],
 			'description' => $ability['description'],
 			'category'    => $ability['category'],
-			'namespace'   => explode('-', $id, 2)[0],
+			'namespace'   => $ability['namespace'],
 			'read_only'   => true,
 		];
 	}
