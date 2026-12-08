@@ -554,41 +554,22 @@ function mcp_doctor_register_debug_info(array $context = []) : array {
  * @return list<array<string, mixed>>
  */
 function mcp_api_list_abilities(array $context = []) : array {
-	unset($context);
-
-	if (function_exists('mcp_registry')) {
-		try {
-			$items = [];
-
-			foreach (mcp_registry()->all() as $ability) {
-				$id      = is_string($ability['id'] ?? null) ? $ability['id'] : '';
-				$items[] = [
-					'id'          => $id,
-					'name'        => 'mcpAbilities/' . $id,
-					'label'       => is_string($ability['label'] ?? null) ? $ability['label'] : $id,
-					'description' => is_string($ability['description'] ?? null) ? $ability['description'] : '',
-					'category'    => is_string($ability['category'] ?? null) ? $ability['category'] : '',
-					'namespace'   => is_string($ability['namespace'] ?? null) ? $ability['namespace'] : 'core',
-					'read_only'   => true,
-				];
-			}
-
-			return $items;
-		} catch (Throwable $error) {
-			// Fall back to static built-in catalog when the full registry cannot boot.
-		}
+	$userId = $context['user_id'] ?? null;
+	if (!is_int($userId) || $userId < 1 || !mcp_has_realm($userId)) {
+		return [];
 	}
 
+	require_once __DIR__ . '/providers.php';
 	$items = [];
-
-	foreach (array_keys(MCP_BUILTIN_REALMS) as $id) {
+	foreach (mcp_registry()->discover(['user_id' => $userId, 'scopes' => ['abilities:read']], true) as $ability) {
+		$id = $ability['id'];
 		$items[] = [
 			'id'          => $id,
 			'name'        => 'mcpAbilities/' . $id,
-			'label'       => $id,
-			'description' => 'Built-in read-only Cacti MCP ability.',
-			'category'    => 'cacti',
-			'namespace'   => 'core',
+			'label'       => $ability['label'],
+			'description' => $ability['description'],
+			'category'    => $ability['category'],
+			'namespace'   => $ability['namespace'],
 			'read_only'   => true,
 		];
 	}
@@ -620,7 +601,7 @@ function mcp_api_get_ability(string $id, array $context = []) : ?array {
 }
 
 /**
- * Append plain-array MCP resource descriptors for plugin_api discovery.
+ * Append plain-array MCP resource descriptors for plugin_rest discovery.
  *
  * @param array<int, array<string, mixed>> $resources Existing registered resource descriptors.
  * @return array<int, array<string, mixed>> Updated list including MCP resources.

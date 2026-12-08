@@ -126,6 +126,15 @@ function check(string $id, string $name, callable $test) : void {
 	}
 }
 
+const BUILTIN_TOOLS = [
+	'cacti-get-device',
+	'cacti-get-system-info',
+	'cacti-list-data-sources',
+	'cacti-list-devices',
+	'cacti-list-pollers',
+	'cacti-list-sites',
+];
+
 function phase_smoke() : void {
 	check('S1', 'tools/list', function () {
 		$response = mcp_modern(secret('token-mcpuser'), 'tools/list');
@@ -141,16 +150,8 @@ function phase_smoke() : void {
 		}
 		$names = array_column($tools, 'name');
 		sort($names);
-		$expected = [
-			'cacti-get-device',
-			'cacti-get-system-info',
-			'cacti-list-data-sources',
-			'cacti-list-devices',
-			'cacti-list-pollers',
-			'cacti-list-sites',
-		];
 
-		return $names === $expected ? null : 'tool names were [' . implode(', ', $names) . ']';
+		return $names === BUILTIN_TOOLS ? null : 'tool names were [' . implode(', ', $names) . ']';
 	});
 }
 
@@ -302,6 +303,42 @@ function web_login(string $user, string $passwordFile, ?string $jar = null) : st
 	return $jar;
 }
 
+/** Execute each built-in using a reader with the documented inventory and log realms. */
+function check_builtin_workflows(string $token) : void {
+	$call = static function (string $tool, array $args = []) use ($token) : array {
+		$response = mcp_modern($token, 'tools/call', ['name' => $tool, 'arguments' => (object) $args]);
+		$result = decode($response)['result'] ?? [];
+
+		if ($response['status'] !== 200 || !empty($result['isError']) || !is_array($result['structuredContent'] ?? null)) {
+			throw new RuntimeException("Failed structured result for $tool, HTTP " . $response['status']);
+		}
+
+		return $result['structuredContent'];
+	};
+
+	foreach (['devices' => 'devices', 'pollers' => 'pollers', 'sites' => 'sites',
+		'trees' => 'trees', 'graphs' => 'graphs', 'data-sources' => 'dataSources'] as $suffix => $key) {
+		check('W1', "read $key with pageSize=1", static function () use ($call, $suffix, $key) {
+			$data = $call("cacti-list-$suffix", ['pageSize' => 1]);
+			return is_array($data[$key] ?? null) && count($data[$key]) <= 1 ? null : "invalid $key page";
+		});
+	}
+
+	check('W2', 'open the device selected from inventory', static function () use ($call) {
+		$page = $call('cacti-list-devices', ['pageSize' => 1]);
+		$name = $page['devices'][0]['name'] ?? '';
+		$detail = $call('cacti-get-device', ['name' => $name]);
+		return $name !== '' && ($detail['device']['name'] ?? null) === $name ? null : 'device name changed';
+	});
+
+	check('W3', 'read Cacti version and a bounded log tail', static function () use ($call) {
+		$info = $call('cacti-get-system-info');
+		$tail = $call('cacti-get-clog', ['lines' => 1]);
+		return !empty($info['cactiVersion']) && is_array($tail['lines'] ?? null)
+			&& count($tail['lines']) <= 1 && $tail['count'] === count($tail['lines']) ? null : 'invalid version or log tail';
+	});
+}
+
 function phase_main(string $ref) : void {
 	global $responses;
 
@@ -309,14 +346,7 @@ function phase_main(string $ref) : void {
 	$apionly  = secret('token-apionly');
 	$norealm  = secret('token-norealm');
 	$revoked  = secret('token-revoked');
-	$builtin  = [
-		'cacti-get-device',
-		'cacti-get-system-info',
-		'cacti-list-data-sources',
-		'cacti-list-devices',
-		'cacti-list-pollers',
-		'cacti-list-sites',
-	];
+	check_builtin_workflows(secret('token-fullreader'));
 
 	check('C1', 'server/discover', function () use ($user) {
 		$response = mcp_modern($user, 'server/discover');
@@ -334,7 +364,7 @@ function phase_main(string $ref) : void {
 		return ($result['_meta']['io.modelcontextprotocol/serverInfo']['name'] ?? null) === 'cacti-mcp' ? null : 'result does not name the server';
 	});
 
-	check('C2', 'tools/list on 2026-07-28', function () use ($user, $builtin) {
+	check('C2', 'tools/list on 2026-07-28', function () use ($user) {
 		$response = mcp_modern($user, 'tools/list');
 
 		if ($reason = want_status($response, 200)) {
@@ -342,10 +372,10 @@ function phase_main(string $ref) : void {
 		}
 		$names = tool_names($response);
 
-		return $names === $builtin ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
+		return $names === BUILTIN_TOOLS ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
 	});
 
-	check('C2', 'tools/list on legacy 2025-11-25', function () use ($user, $builtin) {
+	check('C2', 'tools/list on legacy 2025-11-25', function () use ($user) {
 		$init = mcp_legacy($user, 'initialize', ['protocolVersion' => '2025-11-25', 'capabilities' => new stdClass(),
 			'clientInfo' => ['name' => 'mcp-it', 'version' => '1']]);
 
@@ -363,7 +393,7 @@ function phase_main(string $ref) : void {
 		}
 		$names = tool_names($response);
 
-		return $names === $builtin ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
+		return $names === BUILTIN_TOOLS ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
 	});
 
 	$version_ok = fn (string $version) => $ref === '1.2.31' ? $version === '1.2.31' : str_starts_with($version, '1.3');
@@ -862,7 +892,7 @@ function phase_db_up() : void {
 		}
 		$names = tool_names($response);
 
-		return $names === ['cacti-get-device', 'cacti-get-system-info', 'cacti-list-devices'] ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
+		return $names === BUILTIN_TOOLS ? null : (is_string($names) ? $names : 'tool names were [' . implode(', ', $names) . ']');
 	});
 }
 

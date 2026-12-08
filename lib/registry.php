@@ -400,14 +400,19 @@ class AbilitiesRegistry {
 	 * Return all abilities visible and permitted for the given principal.
 	 *
 	 * @param array<string, mixed> $principal Authenticated principal.
+	 * @param bool $includeNamespace Include registry ownership metadata for REST resources.
 	 * @return list<array<string, mixed>>
 	 */
-	public function discover(array $principal) : array {
+	public function discover(array $principal, bool $includeNamespace = false) : array {
 		$items = [];
 
 		foreach ($this->entries as $entry) {
 			if ($this->allowed($entry, $principal)) {
-				$items[] = $this->descriptor($entry);
+				$descriptor = $this->descriptor($entry);
+				if ($includeNamespace) {
+					$descriptor['namespace'] = $entry['namespace'];
+				}
+				$items[] = $descriptor;
 			}
 		}
 

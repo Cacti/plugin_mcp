@@ -75,7 +75,7 @@ in_web() {
 setup() {
 	{
 		{
-			compose exec -T -e MCP_IT_TOKEN_MCPUSER -e MCP_IT_TOKEN_APIONLY -e MCP_IT_TOKEN_NOREALM -e MCP_IT_TOKEN_REVOKED \
+			compose exec -T -e MCP_IT_TOKEN_MCPUSER -e MCP_IT_TOKEN_FULLREADER -e MCP_IT_TOKEN_APIONLY -e MCP_IT_TOKEN_NOREALM -e MCP_IT_TOKEN_REVOKED \
 				web bash /opt/mcp-it/setup.sh "$@" 2>&1 1>&3 | tee -a "$raw/setup.log" >&2
 		} 3>&1
 	} | tee -a "$raw/setup.log"
@@ -141,7 +141,7 @@ export MCP_IT_DB_PASSWORD MCP_IT_DB_ROOT_PASSWORD
 # Fixture tokens are generated here and handed to setup.sh through the environment (docker
 # exec -e NAME forwards the value without putting it on a command line). In CI each one is
 # masked before any step uses it.
-for name in MCPUSER APIONLY NOREALM REVOKED; do
+for name in MCPUSER FULLREADER APIONLY NOREALM REVOKED; do
 	token="cmcp_pat_$(openssl rand -hex 32)"
 	export "MCP_IT_TOKEN_$name=$token"
 	if [ "${GITHUB_ACTIONS:-}" = true ]; then

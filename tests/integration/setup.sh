@@ -129,6 +129,7 @@ $api = (int) getenv('API_REALM');
 
 $users = [
 	'mcpuser' => [$api, 3, 15, 8],
+	'fullreader' => [$api, 3, 7, 15, 19],
 	'apionly' => [$api],
 	'norealm' => [$api],
 	'guestu'  => [$api, 3, 15],
@@ -168,6 +169,7 @@ file_put_contents('/run/mcp-it/ids.json', json_encode(['guestu' => $ids['guestu'
 PHP
 
 	make_token mcpuser mcpuser > /dev/null
+	make_token fullreader fullreader > /dev/null
 	make_token apionly apionly > /dev/null
 	make_token norealm norealm > /dev/null
 
