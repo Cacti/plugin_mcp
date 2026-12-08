@@ -34,7 +34,7 @@ zomnini wethokheni.
 Ababhali bee-plugin banokubhalisa ezabo izakhono zokufunda kuphela nge-hook ye-`abilities_register`,
 kwaye zivela kubaxhasi be-MCP njengezixhobo ngaphandle kwekhowudi yeprothokholi.
 
-**Imeko: phambi kokukhutshwa ngokusesikweni, uguqulelo 0.1.0.** Akukho kukhutshwa okunethegi.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Okukhoyo namhlanje:
 
@@ -123,21 +123,26 @@ lwe-Cacti kufuneka luvulwe; i-plugin iyala ukuqinisekisa xa luvaliwe.
 Uvimba weefayili we-plugin kufuneka ubizwe ngokuba yi-`mcp`, hayi `plugin_mcp`. I-slug ye-plugin,
 amagama eendawo zolawulo, indawo yenguqulelo, kunye nee-URL zonke zisebenzisa u-`mcp`.
 
-Ukusuka kwindawo ekhuphela ikhowudi yomthombo:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Kude kubekho ukukhutshwa okunethegi, unokukhuphela endaweni yoko i-artifact ye-`mcp-plugin`
-ku-[msebenzi we-CI ophumeleleyo](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Iqulethe i-`mcp.tar.gz` kunye ne-`SHA256SUMS`. Qinisekisa i-checksum, uze ukhuphe i-`mcp.tar.gz`
-ngaphakathi kuvimba weefayili we-`plugins/` we-Cacti ukuze isiphumo sibe yi-`plugins/mcp/`.
 Oovimba bemithombo abazenzekelayo be-GitHub basebenzisa igama elahlukileyo luvimba oluphezulu.
 Uvimba we-archive uyayishiya i-`docs/` (kubandakanya imifanekiso yesikrini engezantsi), i-`tests/`,
 kunye ne-`.github/`, ngoko ke amakhonkco e-README aya ku-`docs/` asebenza kwi-GitHub kodwa hayi
 kwikopi efakiweyo.
+
+<details>
+<summary>Ukusuka kwindawo ekhuphela ikhowudi yomthombo</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Emva koko:
 

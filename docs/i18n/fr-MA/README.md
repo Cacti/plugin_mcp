@@ -35,7 +35,7 @@ Les auteurs de plugins peuvent enregistrer leurs propres capacités en lecture s
 hook `abilities_register`, et celles-ci apparaissent aux clients MCP comme des outils sans aucun
 code de protocole supplémentaire.
 
-**Statut : préversion, version 0.1.0.** Il n'existe pas de version étiquetée.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Disponible dès maintenant :
 
@@ -130,21 +130,26 @@ Cacti doit être activée ; le plugin refuse de s'authentifier lorsqu'elle est d
 Le répertoire du plugin doit s'appeler `mcp`, et non `plugin_mcp`. Le slug du plugin, les noms de domaines,
 le domaine de traduction et les URL utilisent tous `mcp`.
 
-Depuis un dépôt source :
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-En attendant l'existence de versions étiquetées, vous pouvez plutôt télécharger l'artefact `mcp-plugin`
-depuis une [exécution CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) réussie.
-Il contient `mcp.tar.gz` et `SHA256SUMS`. Vérifiez la somme de contrôle, puis extrayez
-`mcp.tar.gz` dans le répertoire `plugins/` de Cacti afin d'obtenir `plugins/mcp/`.
 Les archives sources automatiques de GitHub utilisent un nom de répertoire racine différent. L'archive
 omet `docs/` (y compris les captures d'écran ci-dessous), `tests/` et
 `.github/` ; les liens du README vers `docs/` fonctionnent donc sur GitHub, mais pas dans une copie
 installée.
+
+<details>
+<summary>Depuis un dépôt source </summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Ensuite :
 

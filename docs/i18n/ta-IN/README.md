@@ -28,7 +28,7 @@ Cacti MCP என்பது திறன்கள் எனப்படும�
 
 செருகுநிரல் ஆசிரியர்கள் `abilities_register` கொக்கி வழியாகத் தங்கள் சொந்த படிக்க-மட்டுமான திறன்களைப் பதிவு செய்யலாம், மேலும் அவை எந்த நெறிமுறைக் குறியீடும் இல்லாமல் MCP கிளையன்ட்களுக்குக் கருவிகளாகத் தோன்றும்.
 
-**நிலை: முன்-வெளியீடு, பதிப்பு 0.1.0.** குறியிடப்பட்ட வெளியீடு எதுவும் இல்லை.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 தற்போது கிடைப்பவை:
 
@@ -86,14 +86,23 @@ Cacti 1.2.31 அல்லது அதற்குப் பிந்தைய�
 
 செருகுநிரல் கோப்பகத்திற்கு `plugin_mcp` என்று இல்லாமல் `mcp` என்று பெயரிடப்பட வேண்டும். செருகுநிரல் ஸ்லக், பகுதிப் பெயர்கள், மொழிபெயர்ப்புத் தளம் மற்றும் URLகள் அனைத்தும் `mcp` ஐப் பயன்படுத்துகின்றன.
 
-மூலக் குறியீடு பதிவிறக்கத்திலிருந்து:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub இன் தானியங்கி மூலக் காப்பகங்கள் வேறுபட்ட உயர்மட்டக் கோப்பகப் பெயரைப் பயன்படுத்துகின்றன. இந்தக் காப்பகம் `docs/` (கீழே உள்ள திரைப்பிடிப்புகள் உட்பட), `tests/`, மற்றும் `.github/` ஆகியவற்றைத் தவிர்க்கிறது, எனவே `docs/` க்குள் செல்லும் README இணைப்புகள் GitHub இல் வேலை செய்யும் ஆனால் நிறுவப்பட்ட நகலில் வேலை செய்யாது.
+
+<details>
+<summary>மூலக் குறியீடு பதிவிறக்கத்திலிருந்து</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-குறியிடப்பட்ட வெளியீடுகள் இருக்கும் வரை, அதற்குப் பதிலாக வெற்றிகரமான [CI இயக்கத்திலிருந்து](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) `mcp-plugin` கலைப்பொருளைப் பதிவிறக்கலாம். இதில் `mcp.tar.gz` மற்றும் `SHA256SUMS` உள்ளன. செக்சம்மைச் சரிபார்த்து, பின்னர் Cacti இன் `plugins/` கோப்பகத்திற்குள் `mcp.tar.gz` ஐப் பிரித்தெடுக்கவும், இதனால் முடிவு `plugins/mcp/` ஆக இருக்கும். GitHub இன் தானியங்கி மூலக் காப்பகங்கள் வேறுபட்ட உயர்மட்டக் கோப்பகப் பெயரைப் பயன்படுத்துகின்றன. இந்தக் காப்பகம் `docs/` (கீழே உள்ள திரைப்பிடிப்புகள் உட்பட), `tests/`, மற்றும் `.github/` ஆகியவற்றைத் தவிர்க்கிறது, எனவே `docs/` க்குள் செல்லும் README இணைப்புகள் GitHub இல் வேலை செய்யும் ஆனால் நிறுவப்பட்ட நகலில் வேலை செய்யாது.
+</details>
 
 பின்னர்:
 

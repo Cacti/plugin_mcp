@@ -28,7 +28,7 @@ Cacti MCP هي إضافة (plugin) لنظام Cacti تُمكّن عملاء ال
 
 يمكن لمطوّري الإضافات تسجيل قدراتهم الخاصة للقراءة فقط عبر الخطاف (hook) `abilities_register`، فتظهر لعملاء MCP كأدوات (tools) دون الحاجة إلى كتابة أي شيفرة خاصة بالبروتوكول.
 
-**الحالة: إصدار تجريبي مسبق (pre-release)، النسخة 0.1.0.** لا يوجد أي إصدار موسوم (tagged release) حالياً.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 المتوفر حالياً:
 
@@ -88,16 +88,23 @@ Cacti MCP هي إضافة (plugin) لنظام Cacti تُمكّن عملاء ال
 
 يجب أن يكون اسم مجلد الإضافة `mcp` وليس `plugin_mcp`. فالمعرّف المختصر للإضافة، وأسماء المجالات، ونطاق الترجمة، وعناوين URL تعتمد جميعها على `mcp`.
 
-انطلاقاً من نسخة مستخرجة من الشيفرة المصدرية:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+تعتمد أرشيفات الشيفرة المصدرية التلقائية في GitHub اسماً مختلفاً للمجلد الأعلى. كما يستثني الأرشيف مجلدات `docs/` (بما فيها لقطات الشاشة أدناه)، و`tests/`، و`.github/`، لذلك تعمل روابط ملف README المؤدية إلى `docs/` على GitHub لكنها لا تعمل في نسخة مُثبّتة محلياً.
+
+<details>
+<summary>انطلاقاً من نسخة مستخرجة من الشيفرة المصدرية</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-إلى أن تتوفر إصدارات موسومة، يمكنك بدلاً من ذلك تنزيل الحزمة `mcp-plugin` من
-[تشغيل التكامل المستمر (CI)](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-ناجح. تحتوي الحزمة على `mcp.tar.gz` و`SHA256SUMS`. تحقّق من مجموع التحقق (checksum)، ثم فكّ ضغط `mcp.tar.gz` داخل مجلد `plugins/` في Cacti لتصبح النتيجة `plugins/mcp/`. تعتمد أرشيفات الشيفرة المصدرية التلقائية في GitHub اسماً مختلفاً للمجلد الأعلى. كما يستثني الأرشيف مجلدات `docs/` (بما فيها لقطات الشاشة أدناه)، و`tests/`، و`.github/`، لذلك تعمل روابط ملف README المؤدية إلى `docs/` على GitHub لكنها لا تعمل في نسخة مُثبّتة محلياً.
+</details>
 
 بعد ذلك:
 

@@ -35,7 +35,7 @@ Auteurs van plug-ins kunnen hun eigen alleen-lezen abilities registreren via de
 hook `abilities_register`, waarna ze voor MCP-clients als tools verschijnen zonder enige
 protocolcode.
 
-**Status: pre-release, versie 0.1.0.** Er is geen getagde release.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Vandaag beschikbaar:
 
@@ -131,22 +131,26 @@ moet zijn ingeschakeld; de plug-in weigert te authenticeren wanneer deze is uitg
 De plug-inmap moet `mcp` heten, niet `plugin_mcp`. De plug-inslug, realm-namen,
 vertaaldomein en URL's gebruiken allemaal `mcp`.
 
-Vanuit een broncode-checkout:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Totdat er getagde releases bestaan, kunt u in plaats daarvan het artifact `mcp-plugin`
-downloaden van een geslaagde
-[CI-run](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Dit bevat `mcp.tar.gz` en `SHA256SUMS`. Controleer de controlesom en pak daarna
-`mcp.tar.gz` uit in de map `plugins/` van Cacti zodat het resultaat `plugins/mcp/` is.
 De automatische bronarchieven van GitHub gebruiken een andere naam voor de bovenliggende map. Het
 archief laat `docs/` (inclusief de onderstaande schermafbeeldingen), `tests/` en
 `.github/` weg, dus de README-links naar `docs/` werken wel op GitHub maar niet in een geïnstalleerde
 kopie.
+
+<details>
+<summary>Vanuit een broncode-checkout</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Vervolgens:
 

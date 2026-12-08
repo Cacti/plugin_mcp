@@ -28,7 +28,7 @@ Cacti MCP เป็นปลั๊กอินของ Cacti ที่ช่ว
 
 ผู้พัฒนาปลั๊กอินสามารถลงทะเบียนความสามารถแบบอ่านอย่างเดียวของตนเองผ่านฮุก `abilities_register` และความสามารถเหล่านั้นจะปรากฏต่อไคลเอนต์ MCP ในรูปแบบเครื่องมือโดยไม่ต้องเขียนโค้ดโปรโตคอลเพิ่มเติม
 
-**สถานะ: รุ่นก่อนเผยแพร่จริง (pre-release) เวอร์ชัน 0.1.0** ยังไม่มีรุ่นที่ติดแท็กเผยแพร่
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 สิ่งที่ใช้งานได้ในปัจจุบัน:
 
@@ -86,14 +86,23 @@ Cacti MCP เป็นปลั๊กอินของ Cacti ที่ช่ว
 
 ไดเรกทอรีของปลั๊กอินต้องตั้งชื่อว่า `mcp` ไม่ใช่ `plugin_mcp` ทั้ง slug ของปลั๊กอิน ชื่อ realm โดเมนคำแปล และ URL ล้วนใช้ `mcp`
 
-จากซอร์สโค้ดที่โคลนมา:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+ไฟล์ซอร์สโค้ดที่ GitHub สร้างให้อัตโนมัติจะใช้ชื่อไดเรกทอรีระดับบนสุดต่างออกไป อาร์ติแฟกต์นี้จะไม่รวม `docs/` (รวมถึงภาพหน้าจอด้านล่าง), `tests/` และ `.github/` ดังนั้นลิงก์ใน README ที่ชี้ไปยัง `docs/` จะใช้งานได้บน GitHub แต่ใช้ไม่ได้ในชุดที่ติดตั้งแล้ว
+
+<details>
+<summary>จากซอร์สโค้ดที่โคลนมา</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-จนกว่าจะมีการเผยแพร่รุ่นที่ติดแท็ก คุณสามารถดาวน์โหลดอาร์ติแฟกต์ `mcp-plugin` จาก[การรัน CI ที่สำเร็จ](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)แทนได้ ภายในประกอบด้วย `mcp.tar.gz` และ `SHA256SUMS` ให้ตรวจสอบค่า checksum แล้วแตกไฟล์ `mcp.tar.gz` ภายในไดเรกทอรี `plugins/` ของ Cacti เพื่อให้ผลลัพธ์เป็น `plugins/mcp/` ไฟล์ซอร์สโค้ดที่ GitHub สร้างให้อัตโนมัติจะใช้ชื่อไดเรกทอรีระดับบนสุดต่างออกไป อาร์ติแฟกต์นี้จะไม่รวม `docs/` (รวมถึงภาพหน้าจอด้านล่าง), `tests/` และ `.github/` ดังนั้นลิงก์ใน README ที่ชี้ไปยัง `docs/` จะใช้งานได้บน GitHub แต่ใช้ไม่ได้ในชุดที่ติดตั้งแล้ว
+</details>
 
 จากนั้น:
 

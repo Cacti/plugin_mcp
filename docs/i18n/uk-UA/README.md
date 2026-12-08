@@ -28,7 +28,7 @@ Cacti MCP — це плагін для Cacti, який дозволяє ШІ-к�
 
 Автори плагінів можуть реєструвати власні можливості лише для читання через хук `abilities_register`, і вони відображаються для клієнтів MCP як інструменти без написання протокольного коду.
 
-**Статус: попередній випуск, версія 0.1.0.** Позначених тегом випусків ще немає.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Доступно вже зараз:
 
@@ -86,14 +86,23 @@ Cacti MCP — це плагін для Cacti, який дозволяє ШІ-к�
 
 Каталог плагіна повинен мати назву `mcp`, а не `plugin_mcp`. Коротке ім'я (slug) плагіна, назви прав доступу, домен перекладу та URL-адреси використовують `mcp`.
 
-З копії вихідного коду:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Автоматичні архіви вихідного коду GitHub використовують іншу назву каталогу верхнього рівня. В архіві відсутні `docs/` (включно зі знімками екрана нижче), `tests/` та `.github/`, тому посилання на `docs/` у README працюють на GitHub, але не у встановленій копії.
+
+<details>
+<summary>З копії вихідного коду</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Доки немає випусків із тегами, ви можете натомість завантажити артефакт `mcp-plugin` з успішного [запуску CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml). Він містить `mcp.tar.gz` та `SHA256SUMS`. Перевірте контрольну суму, а потім розпакуйте `mcp.tar.gz` у каталог Cacti `plugins/`, щоб у результаті отримати `plugins/mcp/`. Автоматичні архіви вихідного коду GitHub використовують іншу назву каталогу верхнього рівня. В архіві відсутні `docs/` (включно зі знімками екрана нижче), `tests/` та `.github/`, тому посилання на `docs/` у README працюють на GitHub, але не у встановленій копії.
+</details>
 
 Далі:
 

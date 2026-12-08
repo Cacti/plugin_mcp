@@ -28,7 +28,7 @@ Cacti MCP wani plugin ne na Cacti wanda ke ba wa abokan hulɗar AI damar karanta
 
 Masu rubuta plugin za su iya yin rajistar nasu abilities na karatu kawai ta hanyar ƙugiyar `abilities_register`, kuma za su bayyana ga abokan hulɗar MCP a matsayin kayan aiki ba tare da wata lambar ƙa'ida ba.
 
-**Matsayi: gabanin fitarwa, sigar 0.1.0.** Babu fitowar da aka yi wa alama tukuna.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Abubuwan da ake samu a yau:
 
@@ -88,16 +88,23 @@ Yana buƙatar Cacti 1.2.31 ko sama da haka, PHP 8.2 ko sama da haka, da kuma mai
 
 Dole ne a sanya wa kundin plugin ɗin suna `mcp`, ba `plugin_mcp` ba. Sunan gajere na plugin, sunayen realm, yankin fassara, da URLs duk suna amfani da `mcp`.
 
-Daga kwafin lambar tushe:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Rumbun tushe na atomatik na GitHub suna amfani da wani sunan kundin saman daban. Rumbun ba ya haɗa da `docs/` (gami da hotunan allo da ke ƙasa), `tests/`, da `.github/`, don haka hanyoyin haɗi na README zuwa `docs/` suna aiki a GitHub amma ba a cikin kwafin da aka shigar ba.
+
+<details>
+<summary>Daga kwafin lambar tushe</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Har zuwa lokacin da aka sami fitowa mai alama, za ka iya sauke kayan `mcp-plugin` a madadin haka daga
-[gudanarwar CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) mai nasara.
-Yana ƙunshe da `mcp.tar.gz` da `SHA256SUMS`. Tabbatar da checksum ɗin, sannan ka cire `mcp.tar.gz` a cikin kundin `plugins/` na Cacti domin sakamakon ya zama `plugins/mcp/`. Rumbun tushe na atomatik na GitHub suna amfani da wani sunan kundin saman daban. Rumbun ba ya haɗa da `docs/` (gami da hotunan allo da ke ƙasa), `tests/`, da `.github/`, don haka hanyoyin haɗi na README zuwa `docs/` suna aiki a GitHub amma ba a cikin kwafin da aka shigar ba.
+</details>
 
 Sa'an nan:
 

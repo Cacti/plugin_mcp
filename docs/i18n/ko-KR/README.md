@@ -34,7 +34,7 @@ Cacti 데이터를 읽을 수 있게 해주는 Cacti 플러그인입니다. 플�
 플러그인 작성자는 `abilities_register` 훅을 통해 자체 읽기 전용 어빌리티를
 등록할 수 있으며, 별도의 프로토콜 코드 없이도 MCP 클라이언트에 도구로 표시됩니다.
 
-**상태: 사전 릴리스(pre-release), 버전 0.1.0.** 아직 태그가 지정된 릴리스는 없습니다.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 현재 사용 가능한 기능:
 
@@ -125,22 +125,26 @@ Cacti 1.2.31 이상, PHP 8.2 이상 및 메인 폴러(main poller)가 필요합�
 플러그인 디렉터리 이름은 `plugin_mcp`가 아니라 반드시 `mcp`여야 합니다. 플러그인
 슬러그, 영역 이름, 번역 도메인 및 URL 모두 `mcp`를 사용합니다.
 
-소스 체크아웃에서 설치하는 경우:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-태그된 릴리스가 제공되기 전까지는 성공한
-[CI 실행](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)에서
-`mcp-plugin` 아티팩트를 대신 다운로드할 수 있습니다. 이 아티팩트에는
-`mcp.tar.gz`와 `SHA256SUMS`가 포함되어 있습니다. 체크섬을 검증한 뒤 Cacti의
-`plugins/` 디렉터리 안에 `mcp.tar.gz`의 압축을 풀어 최종 경로가
-`plugins/mcp/`가 되도록 하세요. GitHub의 자동 소스 아카이브는 최상위 디렉터리 이름이
+GitHub의 자동 소스 아카이브는 최상위 디렉터리 이름이
 다릅니다. 또한 이 아카이브에는 `docs/`(아래 스크린샷 포함), `tests/`,
 `.github/`가 빠져 있으므로 README에서 `docs/`를 가리키는 링크는 GitHub에서는
 동작하지만 설치된 사본에서는 동작하지 않습니다.
+
+<details>
+<summary>소스 체크아웃에서 설치하는 경우</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 그런 다음:
 

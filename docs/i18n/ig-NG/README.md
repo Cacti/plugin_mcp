@@ -35,7 +35,7 @@ Ndị na-ede ngwa mgbakwunye nwere ike ịdebanye aha ikike ọgụgụ naanị 
 nko `abilities_register`, ha ga-egosikwa ndị ahịa MCP dị ka ngwaọrụ n'enweghị
 koodu usoro nkwukọrịta ọ bụla.
 
-**Ọnọdụ: tupu mwepụta, ntụgharị 0.1.0.** Enweghị mwepụta e tinyere akara.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Dị taa:
 
@@ -127,20 +127,25 @@ nkwenye njirimara Cacti; ngwa mgbakwunye ahụ na-ajụ ịkwado njirimara mgbe 
 A ga-akpọrịrị folda ngwa mgbakwunye ahụ `mcp`, ọ bụghị `plugin_mcp`. Aha nkenke ngwa mgbakwunye, aha mpaghara ikike,
 ngalaba ntụgharị asụsụ, na URL niile na-eji `mcp`.
 
-Site na nbudata koodu mmalite:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Ruo mgbe mwepụta e tinyere akara dị, ị nwere ike ibudata ngwa `mcp-plugin`
-site na [ọrụ CI gara nke ọma](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-kama. O nwere `mcp.tar.gz` na `SHA256SUMS`. Nyochaa checksum ahụ, wee wepụta
-`mcp.tar.gz` n'ime folda `plugins/` nke Cacti ka nsonaazụ ya bụrụ `plugins/mcp/`.
 Ebe nchekwa koodu akpaaka nke GitHub na-eji aha folda dị elu dị iche. Ebe
 nchekwa ahụ na-ahapụ `docs/` (gụnyere foto ihuenyo ndị dị n'okpuru), `tests/`, na
 `.github/`, ya mere njikọ README na-abanye na `docs/` na-arụ ọrụ na GitHub mana ọ bụghị na nke a wụnyere.
+
+<details>
+<summary>Site na nbudata koodu mmalite</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Mgbe ahụ:
 

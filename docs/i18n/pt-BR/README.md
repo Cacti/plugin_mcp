@@ -28,7 +28,7 @@ O Cacti MCP é um plugin do Cacti que permite a clientes de IA ler os dados do s
 
 Autores de plugins podem registrar suas próprias habilidades somente leitura por meio do hook `abilities_register`, e elas aparecem para os clientes MCP como ferramentas (*tools*) sem necessidade de código de protocolo.
 
-**Status: pré-lançamento, versão 0.1.0.** Não há nenhuma versão com tag lançada.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Disponível hoje:
 
@@ -86,14 +86,23 @@ Requer Cacti 1.2.31 ou posterior, PHP 8.2 ou posterior e o poller principal. A a
 
 O diretório do plugin deve se chamar `mcp`, e não `plugin_mcp`. O slug do plugin, os nomes de realms, o domínio de tradução e as URLs usam todos `mcp`.
 
-A partir de um checkout do código-fonte:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Os arquivos de código-fonte automáticos do GitHub usam um nome de diretório de nível superior diferente. O pacote omite `docs/` (incluindo as capturas de tela abaixo), `tests/` e `.github/`, portanto os links do README para `docs/` funcionam no GitHub, mas não em uma cópia instalada.
+
+<details>
+<summary>A partir de um checkout do código-fonte</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Enquanto não existirem versões com tag, você pode baixar o artefato `mcp-plugin` de uma [execução de CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) bem-sucedida. Ele contém `mcp.tar.gz` e `SHA256SUMS`. Verifique o checksum e, em seguida, extraia `mcp.tar.gz` dentro do diretório `plugins/` do Cacti para que o resultado seja `plugins/mcp/`. Os arquivos de código-fonte automáticos do GitHub usam um nome de diretório de nível superior diferente. O pacote omite `docs/` (incluindo as capturas de tela abaixo), `tests/` e `.github/`, portanto os links do README para `docs/` funcionam no GitHub, mas não em uma cópia instalada.
+</details>
 
 Em seguida:
 

@@ -28,7 +28,7 @@ Cacti MCP dia plugin ho an'ny Cacti izay ahafahan'ny mpanjifa AI mamaky ny angon
 
 Ny mpanoratra plugin dia afaka manoratra ny fahafahany manokana tsy azo ovaina amin'ny alalan'ny hook `abilities_register`, ary miseho ho fitaovana eo amin'ny mpanjifa MCP izy ireny tsy mila kaody protocole.
 
-**Sata: mialoha ny famoahana, kinova 0.1.0.** Tsy mbola misy famoahana misy marika.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Misy amin'izao fotoana izao:
 
@@ -120,22 +120,26 @@ fanamarinana maha-izy azy ao amin'ny Cacti; mandà tsy hanamarina ny plugin raha
 Ny lahatahiry misy ny plugin dia tsy maintsy mitondra ny anarana `mcp`, fa tsy `plugin_mcp`. Ny slug an'ny plugin, ny anaran'ny faritra,
 ny sehatra fandikan-teny, ary ny URL rehetra dia samy mampiasa `mcp`.
 
-Avy amin'ny kaody loharano nalaina:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Mandrapisiany famoahana misy marika, azonao alaina kosa ny artefact `mcp-plugin`
-avy amin'ny
-[fandehanana CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) nahomby.
-Ahitana `mcp.tar.gz` sy `SHA256SUMS` izany. Hamarino ny checksum, avy eo sokafy
-ao anatin'ny lahatahiry `plugins/` an'ny Cacti ny `mcp.tar.gz` mba ho `plugins/mcp/` ny vokatra.
 Mampiasa anaran-dahatahiry ambony hafa ny tahiry loharano mandeha ho azy avy amin'ny GitHub.
 Tsy tafiditra ao amin'ny tahiry ny `docs/` (anisan'izany ireo pikantsary eto ambany), `tests/`, ary
 `.github/`, ka miasa ao amin'ny GitHub ny rohy README mankany amin'ny `docs/` fa tsy ao amin'ny kopia
 napetraka.
+
+<details>
+<summary>Avy amin'ny kaody loharano nalaina</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Avy eo:
 

@@ -28,7 +28,7 @@ I-Cacti MCP iyi-plugin ye-Cacti evumela amaklayenti e-AI ukuthi afunde idatha ya
 
 Ababhali bama-plugin bangabhalisa amakhono abo okufunda kuphela nge-hook ye-`abilities_register`, futhi avela kumaklayenti e-MCP njengamathuluzi ngaphandle kwekhodi ye-protocol.
 
-**Isimo: ngaphambi kokukhululwa, inguqulo 0.1.0.** Akukho ukukhululwa okumakwe ngomaka.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Okutholakalayo namuhla:
 
@@ -86,14 +86,23 @@ Idinga i-Cacti 1.2.31 noma yakamuva, i-PHP 8.2 noma yakamuva, kanye ne-poller en
 
 Uhla lwemibhalo lwe-plugin kufanele lubizwe ngokuthi `mcp`, hhayi `plugin_mcp`. I-slug ye-plugin, amagama ezindawo, isizinda sokuhumusha, kanye nama-URL konke kusebenzisa i-`mcp`.
 
-Kusuka ekukhishweni kwekhodi yomthombo:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Izingobo zomthombo ezizenzakalelayo ze-GitHub zisebenzisa igama elihlukile lohla lwemibhalo olusezingeni eliphezulu. Ingobo ishiya ngaphandle i-`docs/` (kuhlanganise nezithombe-skrini ezingezansi), i-`tests/`, kanye ne-`.github/`, ngakho izixhumanisi ze-README eziya ku-`docs/` zisebenza ku-GitHub kodwa hhayi kukhophi efakiwe.
+
+<details>
+<summary>Kusuka ekukhishweni kwekhodi yomthombo</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Kuze kube yilapho ukukhululwa okumakwe ngomaka sekukhona, ungakwazi esikhundleni salokho ukulanda i-artifact ye-`mcp-plugin` kusuka ku-[run ye-CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) ephumelele. Iqukethe i-`mcp.tar.gz` kanye ne-`SHA256SUMS`. Qinisekisa i-checksum, bese ukhipha i-`mcp.tar.gz` ngaphakathi kohla lwemibhalo lwe-`plugins/` lwe-Cacti ukuze umphumela ube yi-`plugins/mcp/`. Izingobo zomthombo ezizenzakalelayo ze-GitHub zisebenzisa igama elihlukile lohla lwemibhalo olusezingeni eliphezulu. Ingobo ishiya ngaphandle i-`docs/` (kuhlanganise nezithombe-skrini ezingezansi), i-`tests/`, kanye ne-`.github/`, ngakho izixhumanisi ze-README eziya ku-`docs/` zisebenza ku-GitHub kodwa hhayi kukhophi efakiwe.
+</details>
 
 Bese:
 

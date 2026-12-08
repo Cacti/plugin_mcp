@@ -36,7 +36,7 @@ Pengarang pemalam boleh mendaftarkan keupayaan baca sahaja mereka sendiri melalu
 cangkuk `abilities_register`, dan ia muncul kepada klien MCP sebagai alat tanpa
 sebarang kod protokol.
 
-**Status: prapelancaran, versi 0.1.0.** Tiada keluaran bertag buat masa ini.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Tersedia hari ini:
 
@@ -137,22 +137,26 @@ apabila ia dimatikan.
 Direktori pemalam mesti dinamakan `mcp`, bukan `plugin_mcp`. Slug pemalam, nama
 realm, domain terjemahan dan URL semuanya menggunakan `mcp`.
 
-Daripada salinan sumber:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Sehingga keluaran bertag wujud, anda sebaliknya boleh memuat turun artifak
-`mcp-plugin` daripada
-[larian CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-yang berjaya. Ia mengandungi `mcp.tar.gz` dan `SHA256SUMS`. Sahkan hasil tambah
-semak, kemudian ekstrak `mcp.tar.gz` di dalam direktori `plugins/` Cacti supaya
-hasilnya ialah `plugins/mcp/`. Arkib sumber automatik GitHub menggunakan nama
+Arkib sumber automatik GitHub menggunakan nama
 direktori peringkat atas yang berbeza. Arkib ini mengecualikan `docs/` (termasuk
 tangkapan skrin di bawah), `tests/`, dan `.github/`, jadi pautan README ke dalam
 `docs/` berfungsi di GitHub tetapi tidak dalam salinan yang dipasang.
+
+<details>
+<summary>Daripada salinan sumber</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Kemudian:
 

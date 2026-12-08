@@ -36,7 +36,7 @@ Cacti MCP — это плагин для Cacti, позволяющий ИИ-кл
 через хук `abilities_register`, после чего они отображаются в MCP-клиентах как
 инструменты без необходимости писать код протокола.
 
-**Статус: предварительный выпуск, версия 0.1.0.** Тегированного релиза пока нет.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Доступно уже сейчас:
 
@@ -128,22 +128,26 @@ Cacti MCP — это плагин для Cacti, позволяющий ИИ-кл
 Каталог плагина должен называться `mcp`, а не `plugin_mcp`. Идентификатор
 плагина, названия областей прав, домен переводов и URL используют `mcp`.
 
-Из исходного кода репозитория:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Пока не вышли тегированные релизы, можно вместо этого скачать артефакт
-`mcp-plugin` из успешного
-[запуска CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Он содержит `mcp.tar.gz` и `SHA256SUMS`. Проверьте контрольную сумму и распакуйте
-`mcp.tar.gz` в каталог `plugins/` Cacti так, чтобы получился путь `plugins/mcp/`.
 Автоматические архивы исходного кода GitHub используют другое имя корневого
 каталога. Кроме того, в архив не входят каталоги `docs/` (включая приведённые
 ниже снимки экрана), `tests/` и `.github/`, поэтому ссылки из README в `docs/`
 работают на GitHub, но не в установленной копии.
+
+<details>
+<summary>Из исходного кода репозитория</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Далее:
 

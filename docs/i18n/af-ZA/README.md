@@ -35,7 +35,7 @@ Inpropouteurs kan hul eie leesalleen-vermoëns registreer deur die
 `abilities_register`-haak, en hulle verskyn aan MCP-kliënte as nutsmiddels sonder enige
 protokolkode.
 
-**Status: voorvrystelling, weergawe 0.1.0.** Daar is nog geen gemerkte vrystelling nie.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Vandag beskikbaar:
 
@@ -129,22 +129,26 @@ moet geaktiveer wees; die inprop weier om te verifieer wanneer dit af is.
 Die inpropgids moet `mcp` heet, nie `plugin_mcp` nie. Die inprop-slug, gebiedname,
 vertalingsdomein en URL's gebruik almal `mcp`.
 
-Vanuit 'n bronkode-uitcheck:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Totdat gemerkte vrystellings bestaan, kan jy eerder die `mcp-plugin`-artefak
-aflaai vanaf 'n suksesvolle
-[CI-lopie](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Dit bevat `mcp.tar.gz` en `SHA256SUMS`. Verifieer die kontrolesom en pak dan
-`mcp.tar.gz` uit binne Cacti se `plugins/`-gids sodat die resultaat `plugins/mcp/` is.
 GitHub se outomatiese bronargiewe gebruik 'n ander topvlak-gidsnaam. Die
 argief laat `docs/` (insluitend die skermkiekies hieronder), `tests/`, en
 `.github/` uit, sodat die README-skakels na `docs/` op GitHub werk maar nie in 'n geïnstalleerde
 kopie nie.
+
+<details>
+<summary>Vanuit 'n bronkode-uitcheck</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Daarna:
 

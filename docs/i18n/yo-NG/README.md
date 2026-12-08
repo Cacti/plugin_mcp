@@ -28,7 +28,7 @@ Cacti MCP jẹ́ ohun èlò àfikún Cacti tí ó ń gba àwọn ètò olùlo AI
 
 Àwọn òǹkọ̀wé ohun èlò àfikún lè forúkọ sílẹ̀ fún àwọn agbára kíkà-nìkan tiwọn nípasẹ̀ ìsopọ̀ `abilities_register`, wọn yóò sì farahàn sí àwọn ètò olùlo MCP gẹ́gẹ́ bí ohun èlò láìsí kòòdù ìlànà kankan.
 
-**Ipò: ṣáájú ìtújáde, ẹ̀dà 0.1.0.** Kò sí ìtújáde tí a fi àmì sí lọ́wọ́lọ́wọ́.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Ohun tí ó wà lónìí:
 
@@ -88,16 +88,23 @@ Gbogbo àwọn agbára `cacti-list-*` mẹ́fẹ̀ẹ̀fà máa ń dá àwọn o
 
 Orúkọ àpò ohun èlò àfikún náà gbọ́dọ̀ jẹ́ `mcp`, kì í ṣe `plugin_mcp`. Àmì-ìdánimọ̀ ohun èlò àfikún, àwọn orúkọ agbègbè, agbègbè ìtúmọ̀, àti àwọn URL gbogbo wọn ń lo `mcp`.
 
-Láti inú ìgbàjáde kòòdù orísun:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Àwọn àpò orísun aládàáṣe ti GitHub máa ń lo orúkọ àpò òkè tí ó yàtọ̀. Àpò náà yọ `docs/` (pẹ̀lú àwọn àwòrán ojú-òpó ìsàlẹ̀), `tests/`, àti `.github/` kúrò, nítorí náà àwọn ìjápọ̀ README sí `docs/` máa ń ṣiṣẹ́ lórí GitHub ṣùgbọ́n kì í ṣe nínú ẹ̀dà tí a ti fi sílẹ̀.
+
+<details>
+<summary>Láti inú ìgbàjáde kòòdù orísun</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Títí àwọn ìtújáde tí a fi àmì sí yóò fi wà, o lè ṣe ìgbasílẹ̀ ohun èlò `mcp-plugin` láti inú
-[ìṣe CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) tí ó yọrí sí rere.
-Ó ní `mcp.tar.gz` àti `SHA256SUMS` nínú. Ṣàyẹ̀wò àmì-ìṣàyẹ̀wò (checksum), lẹ́yìn náà tú `mcp.tar.gz` sí inú àpò `plugins/` ti Cacti kí èsì rẹ̀ lè jẹ́ `plugins/mcp/`. Àwọn àpò orísun aládàáṣe ti GitHub máa ń lo orúkọ àpò òkè tí ó yàtọ̀. Àpò náà yọ `docs/` (pẹ̀lú àwọn àwòrán ojú-òpó ìsàlẹ̀), `tests/`, àti `.github/` kúrò, nítorí náà àwọn ìjápọ̀ README sí `docs/` máa ń ṣiṣẹ́ lórí GitHub ṣùgbọ́n kì í ṣe nínú ẹ̀dà tí a ti fi sílẹ̀.
+</details>
 
 Lẹ́yìn náà:
 

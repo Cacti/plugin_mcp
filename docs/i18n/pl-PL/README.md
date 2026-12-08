@@ -28,7 +28,7 @@ Cacti MCP to wtyczka do systemu Cacti, która umożliwia klientom AI odczytywani
 
 Autorzy wtyczek mogą rejestrować własne zdolności tylko do odczytu za pomocą punktu zaczepienia `abilities_register`, dzięki czemu są one widoczne dla klientów MCP jako narzędzia bez konieczności pisania kodu obsługi protokołu.
 
-**Status: wersja wstępna (pre-release), 0.1.0.** Brak otagowanego wydania.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Obecnie dostępne funkcje:
 
@@ -86,14 +86,23 @@ Wymaga systemu Cacti w wersji 1.2.31 lub nowszej, PHP 8.2 lub nowszego oraz gł�
 
 Katalog wtyczki musi nosić nazwę `mcp`, a nie `plugin_mcp`. Identyfikator (slug) wtyczki, nazwy uprawnień (realms), domena tłumaczeń oraz adresy URL używają nazwy `mcp`.
 
-Z kopii kodu źródłowego:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Automatyczne archiwa źródeł serwisu GitHub mają inną nazwę katalogu najwyższego poziomu. Archiwum pomija katalogi `docs/` (w tym poniższe zrzuty ekranu), `tests/` oraz `.github/`, dlatego odnośniki z pliku README kierujące do `docs/` działają w serwisie GitHub, ale nie w zainstalowanej kopii.
+
+<details>
+<summary>Z kopii kodu źródłowego</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Do czasu pojawienia się otagowanych wydań można pobrać artefakt `mcp-plugin` z pomyślnego [uruchomienia CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml). Zawiera on pliki `mcp.tar.gz` oraz `SHA256SUMS`. Należy zweryfikować sumę kontrolną, a następnie rozpakować `mcp.tar.gz` wewnątrz katalogu `plugins/` systemu Cacti, tak aby utworzyć katalog `plugins/mcp/`. Automatyczne archiwa źródeł serwisu GitHub mają inną nazwę katalogu najwyższego poziomu. Archiwum pomija katalogi `docs/` (w tym poniższe zrzuty ekranu), `tests/` oraz `.github/`, dlatego odnośniki z pliku README kierujące do `docs/` działają w serwisie GitHub, ale nie w zainstalowanej kopii.
+</details>
 
 Następnie:
 

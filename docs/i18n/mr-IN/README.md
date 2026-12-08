@@ -28,7 +28,7 @@ Cacti MCP हे एक Cacti प्लगइन आहे जे AI क्ल�
 
 प्लगइन लेखक `abilities_register` हुकद्वारे त्यांच्या स्वतःच्या फक्त-वाचनीय क्षमता नोंदवू शकतात, आणि त्या कोणत्याही प्रोटोकॉल कोडशिवाय MCP क्लायंटना टूल्स म्हणून दिसतात.
 
-**स्थिती: पूर्व-प्रकाशन, आवृत्ती 0.1.0.** कोणतेही टॅग केलेले प्रकाशन उपलब्ध नाही.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 आज उपलब्ध:
 
@@ -88,16 +88,23 @@ Cacti MCP हे एक Cacti प्लगइन आहे जे AI क्ल�
 
 प्लगइन डिरेक्टरीचे नाव `mcp` असणे आवश्यक आहे, `plugin_mcp` नाही. प्लगइन स्लग, रेल्म नावे, भाषांतर डोमेन आणि URL सर्व `mcp` वापरतात.
 
-सोर्स चेकआउटवरून:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub चे स्वयंचलित सोर्स आर्काइव्ह्ज वेगळे टॉप-लेव्हल डिरेक्टरी नाव वापरतात. या आर्काइव्हमध्ये `docs/` (खालील स्क्रीनशॉट्ससह), `tests/`, आणि `.github/` नसतात, त्यामुळे `docs/` कडे जाणाऱ्या README लिंक्स GitHub वर काम करतात परंतु स्थापित केलेल्या प्रतीमध्ये काम करत नाहीत.
+
+<details>
+<summary>सोर्स चेकआउटवरून</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-टॅग केलेली प्रकाशने उपलब्ध होईपर्यंत, तुम्ही त्याऐवजी यशस्वी
-[CI रन](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-मधून `mcp-plugin` आर्टिफॅक्ट डाउनलोड करू शकता. त्यामध्ये `mcp.tar.gz` आणि `SHA256SUMS` असतात. चेकसम तपासा, त्यानंतर Cacti च्या `plugins/` डिरेक्टरीमध्ये `mcp.tar.gz` एक्सट्रॅक्ट करा जेणेकरून परिणाम `plugins/mcp/` असा होईल. GitHub चे स्वयंचलित सोर्स आर्काइव्ह्ज वेगळे टॉप-लेव्हल डिरेक्टरी नाव वापरतात. या आर्काइव्हमध्ये `docs/` (खालील स्क्रीनशॉट्ससह), `tests/`, आणि `.github/` नसतात, त्यामुळे `docs/` कडे जाणाऱ्या README लिंक्स GitHub वर काम करतात परंतु स्थापित केलेल्या प्रतीमध्ये काम करत नाहीत.
+</details>
 
 त्यानंतर:
 

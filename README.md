@@ -36,7 +36,7 @@ and the MCP server in one plugin. Each exposed ability appears as a named tool i
 `tools/list` for callers who have permission to use it.
 [WordPress Abilities API](https://developer.wordpress.org/apis/abilities-api/) · [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter)
 
-**Status: pre-release, version 0.1.0.** There is no tagged release.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Available today:
 
@@ -152,22 +152,26 @@ authentication must be enabled; the plugin refuses to authenticate when it is of
 The plugin directory must be named `mcp`, not `plugin_mcp`. The plugin slug, realm names,
 translation domain, and URLs all use `mcp`.
 
-From a source checkout:
+Download [mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) and [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS) from the [v0.1.0 release](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0) into the same directory. From that directory, verify the checksum and extract the plugin into your Cacti installation.
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Until tagged releases exist, you can instead download the `mcp-plugin`
-artifact from a successful
-[CI run](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-It contains `mcp.tar.gz` and `SHA256SUMS`. Verify the checksum, then extract
-`mcp.tar.gz` inside Cacti's `plugins/` directory so the result is `plugins/mcp/`.
 GitHub's automatic source archives use a different top-level directory name. The
 archive leaves out `docs/` (including the screenshots below), `tests/`, and
 `.github/`, so the README links into `docs/` work on GitHub but not in an installed
 copy.
+
+<details>
+<summary>Install from the tagged source instead</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Then:
 

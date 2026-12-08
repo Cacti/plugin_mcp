@@ -28,7 +28,7 @@ Cacti MCP là một plugin cho Cacti cho phép các client AI đọc dữ liệu
 
 Tác giả plugin có thể tự đăng ký các ability chỉ đọc của riêng mình thông qua hook `abilities_register`, và chúng sẽ hiển thị với các client MCP dưới dạng công cụ (tool) mà không cần viết mã giao thức.
 
-**Trạng thái: bản tiền phát hành (pre-release), phiên bản 0.1.0.** Hiện chưa có bản phát hành gắn thẻ (tagged release).
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Hiện đã có:
 
@@ -86,14 +86,23 @@ Yêu cầu Cacti 1.2.31 trở lên, PHP 8.2 trở lên và main poller. Tính n�
 
 Thư mục plugin phải được đặt tên là `mcp`, không phải `plugin_mcp`. Slug của plugin, tên realm, miền dịch thuật (translation domain) và các URL đều sử dụng `mcp`.
 
-Từ bản sao mã nguồn (source checkout):
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Các gói lưu trữ mã nguồn tự động của GitHub dùng tên thư mục cấp cao nhất khác. Gói lưu trữ này lược bỏ `docs/` (bao gồm các ảnh chụp màn hình bên dưới), `tests/`, và `.github/`, vì vậy các liên kết README trỏ vào `docs/` chỉ hoạt động trên GitHub chứ không hoạt động trong bản cài đặt.
+
+<details>
+<summary>Từ bản sao mã nguồn (source checkout)</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-Trong khi chưa có bản phát hành gắn thẻ, bạn có thể tải xuống artifact `mcp-plugin` từ một [lần chạy CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) thành công. Gói này chứa `mcp.tar.gz` và `SHA256SUMS`. Hãy kiểm tra checksum, sau đó giải nén `mcp.tar.gz` vào bên trong thư mục `plugins/` của Cacti sao cho kết quả là `plugins/mcp/`. Các gói lưu trữ mã nguồn tự động của GitHub dùng tên thư mục cấp cao nhất khác. Gói lưu trữ này lược bỏ `docs/` (bao gồm các ảnh chụp màn hình bên dưới), `tests/`, và `.github/`, vì vậy các liên kết README trỏ vào `docs/` chỉ hoạt động trên GitHub chứ không hoạt động trong bản cài đặt.
+</details>
 
 Sau đó:
 

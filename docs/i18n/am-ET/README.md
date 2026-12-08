@@ -28,7 +28,7 @@ Cacti MCP የ AI ደንበኞች ችሎታዎች (abilities) ተብለው በሚ
 
 የተሰኪ ደራሲዎች የራሳቸውን የንባብ-ብቻ ችሎታዎች በ `abilities_register` መንጠቆ በኩል መመዝገብ ይችላሉ፣ እና ምንም የፕሮቶኮል ኮድ ሳያስፈልግ ለ MCP ደንበኞች እንደ መሣሪያዎች ሆነው ይታያሉ።
 
-**ሁኔታ፦ ቅድመ-ልቀት፣ ስሪት 0.1.0።** መለያ የተደረገበት ልቀት የለም።
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 ዛሬ የሚገኙት፦
 
@@ -86,14 +86,23 @@ Cacti 1.2.31 ወይም ከዚያ በላይ፣ PHP 8.2 ወይም ከዚያ በላ
 
 የተሰኪው ማውጫ `plugin_mcp` ሳይሆን `mcp` ተብሎ መሰየም አለበት። የተሰኪው ስለግ፣ የግዛት ስሞች፣ የትርጉም ጎራ እና URLs ሁሉም `mcp` ይጠቀማሉ።
 
-ከምንጭ ቅጂ፦
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+የ GitHub አውቶማቲክ የምንጭ ማህደሮች የተለየ የከፍተኛ-ደረጃ ማውጫ ስም ይጠቀማሉ። ማህደሩ `docs/` ን (ከታች ያሉትን ቅጽበታዊ ገጽ እይታዎች ጨምሮ)፣ `tests/` ን እና `.github/` ን ስለሚተው፣ በ README ውስጥ ወደ `docs/` የሚወስዱ አገናኞች በ GitHub ላይ ይሰራሉ እንጂ በተጫነው ቅጂ ላይ አይሰሩም።
+
+<details>
+<summary>ከምንጭ ቅጂ፦</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-መለያ የተደረገባቸው ልቀቶች እስኪኖሩ ድረስ፣ በምትኩ የ `mcp-plugin` ቅርስ ከተሳካ [የ CI ሩጫ](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) ማውረድ ይችላሉ። `mcp.tar.gz` እና `SHA256SUMS` ይዟል። የቼክሳም ማረጋገጫውን ያረጋግጡ፣ ከዚያ ውጤቱ `plugins/mcp/` እንዲሆን `mcp.tar.gz` ን በ Cacti `plugins/` ማውጫ ውስጥ ይፍቱት። የ GitHub አውቶማቲክ የምንጭ ማህደሮች የተለየ የከፍተኛ-ደረጃ ማውጫ ስም ይጠቀማሉ። ማህደሩ `docs/` ን (ከታች ያሉትን ቅጽበታዊ ገጽ እይታዎች ጨምሮ)፣ `tests/` ን እና `.github/` ን ስለሚተው፣ በ README ውስጥ ወደ `docs/` የሚወስዱ አገናኞች በ GitHub ላይ ይሰራሉ እንጂ በተጫነው ቅጂ ላይ አይሰሩም።
+</details>
 
 ከዚያም፦
 

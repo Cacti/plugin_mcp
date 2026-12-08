@@ -36,7 +36,7 @@ Tilläggsförfattare kan registrera egna skrivskyddade förmågor via hooken
 `abilities_register`, så att de visas som verktyg för MCP-klienter utan att
 protokollkod behöver skrivas.
 
-**Status: förhandsversion, version 0.1.0.** Det finns ingen taggad utgåva.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Tillgängligt idag:
 
@@ -134,22 +134,26 @@ den är avstängd.
 Tilläggskatalogen måste heta `mcp`, inte `plugin_mcp`. Tilläggets slug,
 realmnamn, översättningsdomän och URL:er använder alla `mcp`.
 
-Från en utcheckning av källkoden:
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Tills taggade utgåvor finns kan du i stället ladda ner artefakten `mcp-plugin`
-från en lyckad
-[CI-körning](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Den innehåller `mcp.tar.gz` och `SHA256SUMS`. Verifiera kontrollsumman och
-packa sedan upp `mcp.tar.gz` inuti Cactis katalog `plugins/` så att resultatet
-blir `plugins/mcp/`. GitHubs automatiska källkodsarkiv använder ett annat namn på
+GitHubs automatiska källkodsarkiv använder ett annat namn på
 toppkatalogen. Arkivet utelämnar `docs/` (inklusive skärmdumparna nedan),
 `tests/` och `.github/`, så README-länkarna till `docs/` fungerar på GitHub men
 inte i en installerad kopia.
+
+<details>
+<summary>Från en utcheckning av källkoden</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Därefter:
 
