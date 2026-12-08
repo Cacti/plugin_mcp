@@ -29,9 +29,12 @@ AIP-style HTTP API (`api.php`). Cacti stays in charge of authorization and
 execution. A client never queries the database; it can only call an ability that
 an administrator exposed and that the token owner's Cacti realms allow.
 
-Plugin authors can register their own read-only abilities through the
-`abilities_register` hook, and they appear to MCP clients as tools with no
-protocol code.
+Plugin authors register a named operation, its input and output schemas, a permission
+check, and an execution callback through `abilities_register`. If you know WordPress,
+this hook serves the same purpose as its Abilities API. Cacti bundles the registry
+and the MCP server in one plugin. Each exposed ability appears as a named tool in
+`tools/list` for callers who have permission to use it.
+[WordPress Abilities API](https://developer.wordpress.org/apis/abilities-api/) · [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter)
 
 **Status: pre-release, version 0.1.0.** There is no tagged release.
 
@@ -52,12 +55,33 @@ Not available yet:
 
 - OAuth 2.1 sign-in. Hosted connectors that cannot send a personal token, such as
   ChatGPT and claude.ai custom connectors, cannot connect until it exists. It is
-  planned as Plan 2; that plan is not written yet.
+  covered by the [OAuth implementation plan](docs/superpowers/plans/2026-11-30-mcp-oauth21-implementation.md).
 - Write abilities. Only read-only abilities can register.
 
 The design is in the
 [endpoint design spec](docs/superpowers/specs/2026-11-19-mcp-endpoint-design.md),
 and the build sequence is in [docs/plan.md](docs/plan.md).
+
+## Reading REST resources through MCP
+
+The nine built-in tools work with MCP alone. Enabling the REST plugin adds 23 optional
+read-only tools. In **Management > MCP > Abilities**, expose the tools your clients
+need. Connect with an MCP personal token. The token owner needs REST View and the
+Cacti permissions for the resource.
+
+To find a device and view one of its graphs, call these tools in order. Substitute
+the IDs returned by the preceding call for the example IDs below.
+
+| Tool | Example arguments | What to use from the result |
+| --- | --- | --- |
+| `rest-list-devices` | `{"page_size":10}` | Select a device ID from `devices`. |
+| `rest-list-graphs` | `{"device":12,"page_size":10}` | Select a graph ID from `graphs`. |
+| `rest-render-graph` | `{"device":12,"id":"34","format":"png"}` | Decode `imageData` from base64 using the returned `contentType`. |
+
+The same tools can read sites, pollers, data sources, trees, installed plugins,
+and the caller's operation and token metadata. To start a poll or request a reindex,
+use the REST API with write permission. An MCP client can then check the returned
+operation ID with `rest-get-operation`.
 
 ## Built-in abilities
 

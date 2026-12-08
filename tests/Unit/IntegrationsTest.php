@@ -319,6 +319,13 @@ final class IntegrationsTest extends TestCase {
 		$this->assertIsCallable($descriptor['handlers']['list']);
 		$this->assertIsCallable($descriptor['handlers']['get']);
 
+		$GLOBALS['mcp_unit_state']['settings']['auth_method'] = '1';
+		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared'] = fn () => 25;
+		$GLOBALS['mcp_unit_state']['realms'] = [1 => [125, 15], 2 => [125, 3], 3 => [15]];
+		mcp_exposure_map(true);
+		$this->assertSame([], ($descriptor['handlers']['list'])([]));
+		$this->assertSame([], ($descriptor['handlers']['list'])(['user_id' => 3]));
+		$this->assertNull(($descriptor['handlers']['get'])('cacti-get-system-info', ['user_id' => 2]));
 		$listed = ($descriptor['handlers']['list'])(['user_id' => 1]);
 		$this->assertNotEmpty($listed);
 		$ids = array_column($listed, 'id');
