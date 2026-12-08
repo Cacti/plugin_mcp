@@ -35,7 +35,7 @@ Waandishi wa programu-jalizi wanaweza kusajili uwezo wao wenyewe wa kusoma tu ku
 kiunganishi cha `abilities_register`, na unaonekana kwa wateja wa MCP kama zana bila
 msimbo wowote wa itifaki.
 
-**Hali: toleo la awali, toleo la 0.1.0.** Hakuna toleo lililotiwa alama bado.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Yanayopatikana leo:
 
@@ -131,22 +131,28 @@ lazima uwe umewezeshwa; programu-jalizi hukataa kuthibitisha unapokuwa umezimwa.
 Saraka ya programu-jalizi lazima iitwe `mcp`, si `plugin_mcp`. Jina fupi la programu-jalizi, majina ya maeneo,
 kikoa cha tafsiri, na URL zote hutumia `mcp`.
 
-Kutoka kwa nakala ya msimbo chanzo:
+Pakua faili zote mbili kwenye saraka moja, kisha endesha amri ukiwa katika saraka hiyo.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Hadi matoleo yaliyotiwa alama yawepo, unaweza badala yake kupakua kijenzi cha `mcp-plugin`
-kutoka kwa
-[uendeshaji wa CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) uliofaulu.
-Kina `mcp.tar.gz` na `SHA256SUMS`. Thibitisha checksum, kisha utoe
-`mcp.tar.gz` ndani ya saraka ya `plugins/` ya Cacti ili matokeo yawe `plugins/mcp/`.
 Kumbukumbu za chanzo otomatiki za GitHub hutumia jina tofauti la saraka ya ngazi ya juu.
 Kumbukumbu huacha `docs/` (ikiwa ni pamoja na picha za skrini zilizo hapa chini), `tests/`, na
 `.github/`, kwa hivyo viungo vya README kwenda `docs/` hufanya kazi kwenye GitHub lakini si katika nakala
 iliyosakinishwa.
+
+<details>
+<summary>Kutoka kwa nakala ya msimbo chanzo</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Kisha:
 

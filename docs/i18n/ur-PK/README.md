@@ -28,7 +28,7 @@ Cacti MCP ایک Cacti پلگ ان ہے جو AI کلائنٹس کو نامزد �
 
 پلگ ان مصنفین `abilities_register` ہُک کے ذریعے اپنی صرف پڑھنے کی (read-only) صلاحیتیں رجسٹر کر سکتے ہیں، اور وہ بغیر کسی پروٹوکول کوڈ کے MCP کلائنٹس کو ٹولز کے طور پر نظر آتی ہیں۔
 
-**حیثیت: پیشگی ریلیز (pre-release)، ورژن 0.1.0۔** ابھی کوئی ٹیگ شدہ ریلیز موجود نہیں ہے۔
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 آج دستیاب خصوصیات:
 
@@ -86,14 +86,25 @@ Cacti MCP ایک Cacti پلگ ان ہے جو AI کلائنٹس کو نامزد �
 
 پلگ ان کی ڈائریکٹری کا نام `mcp` ہونا ضروری ہے، `plugin_mcp` نہیں۔ پلگ ان سلگ، ریم کے نام، ترجمے کا ڈومین، اور URLs سب `mcp` استعمال کرتے ہیں۔
 
-سورس چیک آؤٹ سے:
+دونوں فائلیں ایک ہی ڈائریکٹری میں ڈاؤن لوڈ کریں اور اسی ڈائریکٹری سے کمانڈ چلائیں۔
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub کے خودکار سورس آرکائیوز ایک مختلف اعلیٰ سطحی ڈائریکٹری نام استعمال کرتے ہیں۔ اس آرکائیو میں `docs/` (بشمول نیچے دیے گئے اسکرین شاٹس)، `tests/`، اور `.github/` شامل نہیں ہوتے، اس لیے README میں `docs/` کے لنکس GitHub پر کام کرتے ہیں لیکن نصب شدہ کاپی میں نہیں۔
+
+<details>
+<summary>سورس چیک آؤٹ سے</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-جب تک ٹیگ شدہ ریلیزز موجود نہیں ہوتیں، آپ اس کے بجائے کسی کامیاب [CI رن](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) سے `mcp-plugin` آرٹیفیکٹ ڈاؤن لوڈ کر سکتے ہیں۔ اس میں `mcp.tar.gz` اور `SHA256SUMS` شامل ہیں۔ چیک سم کی تصدیق کریں، پھر `mcp.tar.gz` کو Cacti کی `plugins/` ڈائریکٹری کے اندر اس طرح نکالیں کہ نتیجہ `plugins/mcp/` ہو۔ GitHub کے خودکار سورس آرکائیوز ایک مختلف اعلیٰ سطحی ڈائریکٹری نام استعمال کرتے ہیں۔ اس آرکائیو میں `docs/` (بشمول نیچے دیے گئے اسکرین شاٹس)، `tests/`، اور `.github/` شامل نہیں ہوتے، اس لیے README میں `docs/` کے لنکس GitHub پر کام کرتے ہیں لیکن نصب شدہ کاپی میں نہیں۔
+</details>
 
 اس کے بعد:
 

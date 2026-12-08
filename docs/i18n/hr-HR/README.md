@@ -36,7 +36,7 @@ Autori priključaka mogu registrirati vlastite sposobnosti samo za čitanje pute
 `abilities_register`, nakon čega se MCP klijentima prikazuju kao alati bez ikakva
 protokolnog koda.
 
-**Status: predizdanje, inačica 0.1.0.** Još nema označenog izdanja.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Danas dostupno:
 
@@ -130,21 +130,28 @@ sustava Cacti mora biti uključena; priključak odbija autentifikaciju kada je i
 Direktorij priključka mora se zvati `mcp`, a ne `plugin_mcp`. Kratki naziv priključka,
 nazivi područja, domena prijevoda i URL-ovi rabe `mcp`.
 
-Iz izvornog repozitorija:
+Preuzmite obje datoteke u isti direktorij i iz njega pokrenite naredbu.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Dok ne postoje označena izdanja, možete preuzeti artefakt `mcp-plugin` iz uspješnog
-[pokretanja CI-ja](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Sadrži `mcp.tar.gz` i `SHA256SUMS`. Provjerite kontrolni zbroj, a zatim raspakirajte
-`mcp.tar.gz` unutar direktorija `plugins/` sustava Cacti tako da nastane `plugins/mcp/`.
 Automatske izvorne arhive na servisu GitHub rabe drukčiji naziv vršnog direktorija. Arhiva
 izostavlja `docs/` (uključujući snimke zaslona u nastavku), `tests/` i `.github/`, pa
 poveznice iz datoteke README prema `docs/` rade na servisu GitHub, ali ne i u instaliranoj
 kopiji.
+
+<details>
+<summary>Iz izvornog repozitorija</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Zatim:
 

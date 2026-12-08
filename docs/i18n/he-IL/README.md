@@ -34,7 +34,7 @@ Cacti MCP הוא תוסף ל-Cacti המאפשר ללקוחות AI לקרוא א�
 מפתחי תוספים יכולים לרשום יכולות קריאה-בלבד משלהם באמצעות ה-hook
 `abilities_register`, והן מופיעות ללקוחות MCP ככלים ללא צורך בקוד פרוטוקול.
 
-**מצב: קדם-הפצה, גרסה 0.1.0.** אין גרסה מתויגת עדיין.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 זמין כיום:
 
@@ -122,20 +122,27 @@ Cacti MCP הוא תוסף ל-Cacti המאפשר ללקוחות AI לקרוא א�
 תיקיית התוסף חייבת להיקרא `mcp`, ולא `plugin_mcp`. מזהה התוסף, שמות תחומי ההרשאה,
 תחום התרגום וכתובות ה-URL משתמשים כולם ב-`mcp`.
 
-מתוך עותק מקור:
+הורידו את שני הקבצים לאותה תיקייה והריצו את הפקודה מתוך אותה תיקייה.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-עד שיהיו גרסאות מתויגות, ניתן במקום זאת להוריד את ארטיפקט `mcp-plugin`
-מתוך [הרצת CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-מוצלחת. הוא מכיל את `mcp.tar.gz` ואת `SHA256SUMS`. אמתו את סכום הביקורת, ולאחר מכן חלצו את
-`mcp.tar.gz` בתוך תיקיית `plugins/` של Cacti כך שהתוצאה תהיה `plugins/mcp/`.
 ארכיוני המקור האוטומטיים של GitHub משתמשים בשם תיקייה עליונה שונה. הארכיון
 משמיט את `docs/` (כולל צילומי המסך שלהלן), את `tests/` ואת `.github/`, כך שקישורי
 ה-README לתוך `docs/` עובדים ב-GitHub אך לא בהתקנה מקומית.
+
+<details>
+<summary>מתוך עותק מקור</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 לאחר מכן:
 

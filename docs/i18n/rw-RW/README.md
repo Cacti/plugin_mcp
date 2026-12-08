@@ -35,7 +35,7 @@ Abanditsi b'imigereka bashobora kwandikisha ubushobozi bwabo bwo gusoma gusa bin
 `abilities_register`, maze bukagaragarira abakiriya ba MCP nk'ibikoresho (tools) nta kode ya
 porotokole basabwa kwandika.
 
-**Imiterere: mbere y'isohoka, verisiyo 0.1.0.** Nta verisiyo yahawe ikirango (tagged release) irahari.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Ibiboneka ubu:
 
@@ -133,22 +133,28 @@ kugomba kuba gufunguye; umugereka wanga kwemeza umwirondoro iyo gufunzwe.
 Ububiko bw'umugereka bugomba kwitwa `mcp`, atari `plugin_mcp`. Izina rigufi ry'umugereka, amazina y'imbibi,
 urubuga rw'ubuhinduzi, n'ama-URL byose bikoresha `mcp`.
 
-Kuva kuri kopi y'inkomoko:
+Kurura amadosiye yombi uyashyire mu bubiko bumwe, hanyuma ukorere itegeko muri ubwo bubiko.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Kugeza habonetse amasohoka yahawe ibirango, ushobora ahubwo gukuramo igice cya `mcp-plugin`
-mu bikorwa byagenze neza bya
-[CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Kirimo `mcp.tar.gz` na `SHA256SUMS`. Emeza umubare w'igenzura, hanyuma ukururemo
-`mcp.tar.gz` mu bubiko bwa `plugins/` bwa Cacti kugira ngo ibivuyemo bibe `plugins/mcp/`.
 Ubushyinguro bw'inkomoko bwikora bwa GitHub bukoresha irindi zina ry'ububiko bwo hejuru. Ubushyinguro
 bukuramo `docs/` (harimo n'amafoto y'ibigaragara kuri ecran ari hasi aha), `tests/`, na
 `.github/`, ku buryo imiyoboro yo muri README igana muri `docs/` ikora kuri GitHub ariko idakora muri kopi
 yinjijwe muri sisitemu.
+
+<details>
+<summary>Kuva kuri kopi y'inkomoko</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Hanyuma:
 

@@ -28,7 +28,7 @@ Cacti MCP అనేది ఒక Cacti ప్లగిన్, ఇది AI క�
 
 ప్లగిన్ రచయితలు `abilities_register` హుక్ ద్వారా తమ స్వంత రీడ్-ఓన్లీ ఎబిలిటీలను నమోదు చేసుకోవచ్చు, మరియు అవి ఎటువంటి ప్రోటోకాల్ కోడ్ అవసరం లేకుండానే MCP క్లయింట్‌లకు టూల్స్‌గా కనిపిస్తాయి.
 
-**స్థితి: ప్రీ-రిలీజ్, వెర్షన్ 0.1.0.** ట్యాగ్ చేయబడిన విడుదల ఏదీ లేదు.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 ప్రస్తుతం అందుబాటులో ఉన్నవి:
 
@@ -86,14 +86,25 @@ Cacti 1.2.31 లేదా ఆ తర్వాతది, PHP 8.2 లేదా ఆ
 
 ప్లగిన్ డైరెక్టరీ పేరు `plugin_mcp` అని కాకుండా `mcp` అని ఉండాలి. ప్లగిన్ స్లగ్, రెల్మ్ పేర్లు, అనువాద డొమైన్ మరియు URLలు అన్నీ `mcp` నే ఉపయోగిస్తాయి.
 
-సోర్స్ చెకౌట్ నుండి:
+రెండు ఫైళ్లను ఒకే డైరెక్టరీలోకి డౌన్‌లోడ్ చేసి, ఆ డైరెక్టరీ నుంచే ఆదేశాన్ని అమలు చేయండి.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub యొక్క ఆటోమేటిక్ సోర్స్ ఆర్కైవ్‌లు వేరే టాప్-లెవల్ డైరెక్టరీ పేరును ఉపయోగిస్తాయి. ఈ ఆర్కైవ్ `docs/` (దిగువ ఉన్న స్క్రీన్‌షాట్‌లతో సహా), `tests/`, మరియు `.github/` లను వదిలివేస్తుంది, కాబట్టి `docs/` లోని README లింక్‌లు GitHub లో పనిచేస్తాయి కానీ ఇన్‌స్టాల్ చేసిన కాపీలో పనిచేయవు.
+
+<details>
+<summary>సోర్స్ చెకౌట్ నుండి</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-ట్యాగ్ చేయబడిన విడుదలలు వచ్చే వరకు, మీరు దానికి బదులుగా విజయవంతమైన [CI రన్](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) నుండి `mcp-plugin` ఆర్టిఫాక్ట్‌ను డౌన్‌లోడ్ చేసుకోవచ్చు. ఇందులో `mcp.tar.gz` మరియు `SHA256SUMS` ఉంటాయి. చెక్‌సమ్‌ను ధృవీకరించి, ఆపై ఫలితం `plugins/mcp/` అయ్యేలా Cacti యొక్క `plugins/` డైరెక్టరీ లోపల `mcp.tar.gz` ను ఎక్స్‌ట్రాక్ట్ చేయండి. GitHub యొక్క ఆటోమేటిక్ సోర్స్ ఆర్కైవ్‌లు వేరే టాప్-లెవల్ డైరెక్టరీ పేరును ఉపయోగిస్తాయి. ఈ ఆర్కైవ్ `docs/` (దిగువ ఉన్న స్క్రీన్‌షాట్‌లతో సహా), `tests/`, మరియు `.github/` లను వదిలివేస్తుంది, కాబట్టి `docs/` లోని README లింక్‌లు GitHub లో పనిచేస్తాయి కానీ ఇన్‌స్టాల్ చేసిన కాపీలో పనిచేయవు.
+</details>
 
 ఆ తర్వాత:
 

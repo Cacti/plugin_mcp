@@ -28,7 +28,7 @@ Cacti MCP یک افزونه برای Cacti است که به کلاینت‌ها�
 
 نویسندگان افزونه‌ها می‌توانند قابلیت‌های فقط‌خواندنی خود را از طریق قلاب `abilities_register` ثبت کنند و این قابلیت‌ها بدون نیاز به هیچ کد پروتکلی، به‌عنوان ابزار در اختیار کلاینت‌های MCP قرار می‌گیرند.
 
-**وضعیت: پیش‌انتشار، نسخه 0.1.0.** هنوز هیچ انتشار برچسب‌گذاری‌شده‌ای (tagged release) وجود ندارد.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 امکانات موجود در حال حاضر:
 
@@ -86,14 +86,25 @@ Cacti MCP یک افزونه برای Cacti است که به کلاینت‌ها�
 
 نام پوشه افزونه باید `mcp` باشد، نه `plugin_mcp`. نام کوتاه افزونه، نام قلمروها، دامنه ترجمه و نشانی‌ها همگی از `mcp` استفاده می‌کنند.
 
-از طریق دریافت کد منبع:
+هر دو فایل را در یک پوشه دانلود کنید و دستور را از همان پوشه اجرا کنید.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+بایگانی‌های خودکار کد منبع در GitHub از نام پوشه سطح بالای متفاوتی استفاده می‌کنند. این بایگانی فاقد `docs/` (از جمله تصویرهای زیر)، `tests/` و `.github/` است، بنابراین پیوندهای README به `docs/` در GitHub کار می‌کنند ولی در نسخه نصب‌شده کار نمی‌کنند.
+
+<details>
+<summary>از طریق دریافت کد منبع</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-تا زمانی که انتشارهای برچسب‌گذاری‌شده وجود ندارند، می‌توانید به‌جای آن آرتیفکت `mcp-plugin` را از یک [اجرای CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) موفق بارگیری کنید. این آرتیفکت شامل `mcp.tar.gz` و `SHA256SUMS` است. مقدار کنترلی (checksum) را بررسی کنید، سپس `mcp.tar.gz` را درون پوشه `plugins/` در Cacti استخراج کنید تا مسیر نهایی به صورت `plugins/mcp/` باشد. بایگانی‌های خودکار کد منبع در GitHub از نام پوشه سطح بالای متفاوتی استفاده می‌کنند. این بایگانی فاقد `docs/` (از جمله تصویرهای زیر)، `tests/` و `.github/` است، بنابراین پیوندهای README به `docs/` در GitHub کار می‌کنند ولی در نسخه نصب‌شده کار نمی‌کنند.
+</details>
 
 سپس:
 

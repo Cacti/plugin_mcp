@@ -28,7 +28,7 @@ Cacti MCP হলো একটি Cacti প্লাগইন যা এআই (A
 
 প্লাগইন নির্মাতারা `abilities_register` হুকের মাধ্যমে তাদের নিজস্ব কেবল-পঠনযোগ্য অ্যাবিলিটি নিবন্ধন করতে পারেন, এবং কোনো প্রোটোকল কোড ছাড়াই সেগুলো MCP ক্লায়েন্টদের কাছে টুল হিসেবে প্রদর্শিত হয়।
 
-**অবস্থা: প্রাক-রিলিজ, সংস্করণ 0.1.0।** এখনো কোনো ট্যাগকৃত রিলিজ নেই।
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 বর্তমানে যা উপলব্ধ:
 
@@ -112,22 +112,28 @@ Cacti MCP হলো একটি Cacti প্লাগইন যা এআই (A
 প্লাগইন ডিরেক্টরির নাম অবশ্যই `mcp` হতে হবে, `plugin_mcp` নয়। প্লাগইন স্লাগ, রিয়েলমের নাম,
 অনুবাদ ডোমেইন এবং ইউআরএল সবক্ষেত্রেই `mcp` ব্যবহৃত হয়।
 
-সোর্স চেকআউট থেকে:
+দুটি ফাইল একই ডিরেক্টরিতে ডাউনলোড করুন এবং সেই ডিরেক্টরি থেকে কমান্ডটি চালান।
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-ট্যাগকৃত রিলিজ তৈরি না হওয়া পর্যন্ত, আপনি এর পরিবর্তে একটি সফল
-[CI রান](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) থেকে `mcp-plugin`
-আর্টিফ্যাক্টটি ডাউনলোড করতে পারেন।
-এতে `mcp.tar.gz` এবং `SHA256SUMS` রয়েছে। চেকসাম যাচাই করুন, তারপর Cacti-র `plugins/` ডিরেক্টরির ভেতরে
-`mcp.tar.gz` এক্সট্র্যাক্ট করুন যাতে ফলাফলটি `plugins/mcp/` হয়।
 GitHub-এর স্বয়ংক্রিয় সোর্স আর্কাইভগুলোতে ভিন্ন একটি শীর্ষ-স্তরের ডিরেক্টরির নাম ব্যবহৃত হয়।
 আর্কাইভটিতে `docs/` (নিচের স্ক্রিনশটগুলোসহ), `tests/`, এবং
 `.github/` বাদ দেওয়া হয়েছে, তাই `docs/`-এর দিকে নির্দেশ করা README লিংকগুলো GitHub-এ কাজ করে কিন্তু ইনস্টল করা
 কপিতে কাজ করে না।
+
+<details>
+<summary>সোর্স চেকআউট থেকে</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 এরপর:
 

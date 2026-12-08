@@ -35,7 +35,7 @@ Cacti MCP је Cacti додатак који омогућава AI клијен�
 `abilities_register`, након чега се оне MCP клијентима приказују као алати без икаквог
 протоколарног кода.
 
-**Статус: предиздање, верзија 0.1.0.** Још нема означеног издања.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Доступно данас:
 
@@ -131,21 +131,27 @@ Cacti MCP је Cacti додатак који омогућава AI клијен�
 Директоријум додатка мора се звати `mcp`, а не `plugin_mcp`. Кратки назив додатка, називи
 области, домен превода и URL адресе користе `mcp`.
 
-Из изворног кода:
+Преузмите обе датотеке у исти директоријум и из њега покрените наредбу.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Док не постоје означена издања, можете уместо тога преузети артефакт `mcp-plugin` из
-успешног
-[CI покретања](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Он садржи `mcp.tar.gz` и `SHA256SUMS`. Проверите контролни збир, а затим распакујте
-`mcp.tar.gz` унутар Cacti директоријума `plugins/` тако да резултат буде `plugins/mcp/`.
 Аутоматске изворне архиве на GitHub-у користе другачији назив главног директоријума. Архива
 изоставља `docs/` (укључујући снимке екрана испод), `tests/` и `.github/`, па везе у README
 датотеци ка `docs/` раде на GitHub-у, али не и у инсталираној копији.
+
+<details>
+<summary>Из изворног кода</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Затим:
 

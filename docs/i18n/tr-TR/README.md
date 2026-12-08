@@ -37,7 +37,7 @@ Eklenti geliştiricileri `abilities_register` kancası aracılığıyla kendi sa
 okunur yeteneklerini kaydedebilir ve bunlar MCP istemcilerine herhangi bir
 protokol kodu gerekmeden araç (tool) olarak görünür.
 
-**Durum: ön sürüm, sürüm 0.1.0.** Etiketlenmiş bir sürüm yoktur.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Şu anda mevcut olanlar:
 
@@ -137,22 +137,28 @@ eklenti kimlik doğrulamayı reddeder.
 Eklenti dizininin adı `plugin_mcp` değil `mcp` olmalıdır. Eklenti kısa adı, yetki
 alanı adları, çeviri alanı ve URL'lerin tümü `mcp` kullanır.
 
-Bir kaynak kod deposundan kurulum:
+Her iki dosyayı da aynı dizine indirin ve komutu o dizinden çalıştırın.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Etiketlenmiş sürümler çıkana kadar, bunun yerine başarılı bir
-[CI çalıştırmasından](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-`mcp-plugin` yapıtını indirebilirsiniz. Bu yapıt `mcp.tar.gz` ve `SHA256SUMS`
-dosyalarını içerir. Sağlama toplamını doğrulayın, ardından `mcp.tar.gz`
-dosyasını Cacti'nin `plugins/` dizini içine çıkarın; böylece sonuç
-`plugins/mcp/` olur. GitHub'ın otomatik kaynak arşivleri farklı bir üst düzey
+GitHub'ın otomatik kaynak arşivleri farklı bir üst düzey
 dizin adı kullanır. Arşiv `docs/` (aşağıdaki ekran görüntüleri dahil), `tests/`
 ve `.github/` dizinlerini dışarıda bırakır; bu nedenle `docs/` içindeki README
 bağlantıları GitHub üzerinde çalışır ancak kurulu bir kopyada çalışmaz.
+
+<details>
+<summary>Bir kaynak kod deposundan kurulum</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Ardından:
 

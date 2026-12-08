@@ -37,7 +37,7 @@ Pembuat plugin dapat mendaftarkan kemampuan baca-saja (*read-only*) milik mereka
 sendiri melalui kait `abilities_register`, dan kemampuan tersebut akan muncul di
 klien MCP sebagai alat (*tools*) tanpa perlu menulis kode protokol.
 
-**Status: prarilis, versi 0.1.0.** Belum ada rilis bertag.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Tersedia saat ini:
 
@@ -139,22 +139,29 @@ autentikasi apabila fitur tersebut dinonaktifkan.
 Direktori plugin harus dinamai `mcp`, bukan `plugin_mcp`. Slug plugin, nama
 realm, domain terjemahan, dan URL semuanya menggunakan `mcp`.
 
-Dari salinan kode sumber:
+Unduh kedua berkas ke direktori yang sama, lalu jalankan perintah dari direktori tersebut.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Hingga rilis bertag tersedia, Anda dapat mengunduh artefak `mcp-plugin` dari
-[eksekusi CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-yang berhasil. Artefak tersebut berisi `mcp.tar.gz` dan `SHA256SUMS`.
-Verifikasi checksum-nya, lalu ekstrak `mcp.tar.gz` ke dalam direktori `plugins/`
-milik Cacti sehingga hasilnya menjadi `plugins/mcp/`. Arsip kode sumber otomatis
+Arsip kode sumber otomatis
 GitHub menggunakan nama direktori tingkat atas yang berbeda. Arsip tersebut
 tidak menyertakan `docs/` (termasuk tangkapan layar di bawah), `tests/`, dan
 `.github/`, sehingga tautan README ke dalam `docs/` berfungsi di GitHub tetapi
 tidak pada salinan yang terpasang.
+
+<details>
+<summary>Dari salinan kode sumber</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Selanjutnya:
 

@@ -28,7 +28,7 @@ Cacti MCP 是一个 Cacti 插件，可让 AI 客户端通过称为“能力”�
 
 插件作者可以通过 `abilities_register` 钩子注册自己的只读能力，这些能力无需编写任何协议代码即可作为工具呈现给 MCP 客户端。
 
-**状态：预发布版本，0.1.0。** 目前尚无带标签的正式发布版本。
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 目前已提供：
 
@@ -86,14 +86,25 @@ Cacti MCP 是一个 Cacti 插件，可让 AI 客户端通过称为“能力”�
 
 插件目录必须命名为 `mcp`，而不是 `plugin_mcp`。插件短名称（slug）、权限域名称、翻译域及 URL 均使用 `mcp`。
 
-从源码检出安装：
+将两个文件下载到同一目录，然后在该目录中运行命令。
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub 自动生成的源码归档包会使用不同的顶层目录名。此外，该归档包省略了 `docs/`（包括下面的截图）、`tests/` 和 `.github/`，因此 README 中指向 `docs/` 的链接在 GitHub 上有效，但在已安装的副本中无效。
+
+<details>
+<summary>从源码检出安装</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-在出现带标签的正式发布版本之前，你可以改为从成功的 [CI 运行](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)中下载 `mcp-plugin` 构建产物。其中包含 `mcp.tar.gz` 和 `SHA256SUMS`。验证校验和后，将 `mcp.tar.gz` 解压到 Cacti 的 `plugins/` 目录中，使最终路径为 `plugins/mcp/`。GitHub 自动生成的源码归档包会使用不同的顶层目录名。此外，该归档包省略了 `docs/`（包括下面的截图）、`tests/` 和 `.github/`，因此 README 中指向 `docs/` 的链接在 GitHub 上有效，但在已安装的副本中无效。
+</details>
 
 然后：
 

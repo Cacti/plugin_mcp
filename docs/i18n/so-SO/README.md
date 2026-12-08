@@ -37,7 +37,7 @@ Qorayaasha kordhimaha waxay iska diiwaangelin karaan awoodahooda akhris-kaliya
 iyagoo adeegsanaya qabsatada `abilities_register`, waxayna macaamiisha MCP ugu
 muuqdaan sidii qalab iyadoon la qorin wax koodh borotokool ah.
 
-**Xaaladda: sii-deyn ka hor, nooca 0.1.0.** Ma jiro wax sii-deyn ah oo calaamadeysan.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Waxyaabaha maanta diyaarka ah:
 
@@ -137,21 +137,28 @@ Xaqiijinta aqoonsiga Cacti waa in la shidaa; kordhintu way diiddaa inay xaqiijis
 Faylka galka kordhinta waa in loo bixiyaa `mcp`, ee ma aha `plugin_mcp`. Magaca gaaban ee kordhinta,
 magacyada qaybaha, bogga tarjumaadda, iyo URL-yada dhammaantood waxay isticmaalaan `mcp`.
 
-Laga bilaabo hubinta koodhka isha:
+Labada fayl ku soo dejiso isla galka, ka dibna amarka ka fuli galkaas.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Ilaa ay ka jiraan sii-deyno calaamadeysan, waxaad beddelkeeda kala soo degi kartaa farshaxanka
-`mcp-plugin` [socodka CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-ee guuleystay. Waxay ka kooban tahay `mcp.tar.gz` iyo `SHA256SUMS`. Xaqiiji summadda hubinta,
-ka dibna ka soo saar `mcp.tar.gz` gudaha galka `plugins/` ee Cacti si natiijadu u noqoto `plugins/mcp/`.
 Kaydka isha ee tooska ah ee GitHub waxay isticmaalaan magac gal sare oo ka duwan. Kaydku wuxuu
 ka tagaa `docs/` (oo ay ku jiraan sawirrada shaashadda ee hoose), `tests/`, iyo `.github/`,
 marka xidhiidhiyeyaasha README ee galaya `docs/` waxay ka shaqeeyaan GitHub laakiin kama
 shaqeeyaan nuqulka la rakibay.
+
+<details>
+<summary>Laga bilaabo hubinta koodhka isha</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Markaa:
 

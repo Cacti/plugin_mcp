@@ -28,7 +28,7 @@ Cacti MCP est une extension Cacti qui permet aux clients d'IA de lire vos donné
 
 Les auteurs d'extensions peuvent enregistrer leurs propres capacités en lecture seule via le point d'extension (*hook*) `abilities_register`, et elles apparaissent aux clients MCP comme des outils sans aucun code protocolaire.
 
-**Statut : préversion, version 0.1.0.** Il n'existe pas encore de version étiquetée.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Disponible dès aujourd'hui :
 
@@ -88,16 +88,25 @@ Nécessite Cacti 1.2.31 ou une version ultérieure, PHP 8.2 ou une version ulté
 
 Le répertoire de l'extension doit s'appeler `mcp`, et non `plugin_mcp`. Le slug de l'extension, les noms des domaines, le domaine de traduction et les URL utilisent tous `mcp`.
 
-À partir d'une copie locale du dépôt source :
+Téléchargez les deux fichiers dans le même répertoire et exécutez la commande depuis ce répertoire.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+Les archives sources automatiques de GitHub utilisent un autre nom de répertoire racine. L'archive omet `docs/` (y compris les captures d'écran ci-dessous), `tests/` et `.github/`, de sorte que les liens du README vers `docs/` fonctionnent sur GitHub mais pas dans une copie installée.
+
+<details>
+<summary>À partir d'une copie locale du dépôt source </summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-En attendant l'existence de versions étiquetées, vous pouvez plutôt télécharger l'artefact `mcp-plugin` depuis une
-[exécution CI réussie](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml).
-Il contient `mcp.tar.gz` et `SHA256SUMS`. Vérifiez la somme de contrôle, puis extrayez `mcp.tar.gz` dans le répertoire `plugins/` de Cacti afin d'obtenir `plugins/mcp/`. Les archives sources automatiques de GitHub utilisent un autre nom de répertoire racine. L'archive omet `docs/` (y compris les captures d'écran ci-dessous), `tests/` et `.github/`, de sorte que les liens du README vers `docs/` fonctionnent sur GitHub mais pas dans une copie installée.
+</details>
 
 Ensuite :
 

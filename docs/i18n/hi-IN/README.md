@@ -28,7 +28,7 @@ Cacti MCP एक Cacti प्लगइन है जो AI क्लाइंट
 
 प्लगइन लेखक `abilities_register` हुक के माध्यम से अपनी स्वयं की केवल-पठन (read-only) abilities पंजीकृत कर सकते हैं, और वे बिना किसी प्रोटोकॉल कोड के MCP क्लाइंट को टूल्स के रूप में दिखाई देती हैं।
 
-**स्थिति: प्री-रिलीज़, संस्करण 0.1.0।** अभी कोई टैग की गई रिलीज़ नहीं है।
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 आज उपलब्ध सुविधाएँ:
 
@@ -86,14 +86,25 @@ Cacti MCP एक Cacti प्लगइन है जो AI क्लाइंट
 
 प्लगइन डायरेक्टरी का नाम `mcp` होना चाहिए, `plugin_mcp` नहीं। प्लगइन स्लग, realm नाम, अनुवाद डोमेन और URL सभी `mcp` का उपयोग करते हैं।
 
-सोर्स चेकआउट से:
+दोनों फ़ाइलें एक ही डायरेक्टरी में डाउनलोड करें और उसी डायरेक्टरी से कमांड चलाएँ।
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+
+```console
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
+```
+
+GitHub के स्वचालित सोर्स आर्काइव एक अलग शीर्ष-स्तरीय डायरेक्टरी नाम का उपयोग करते हैं। यह आर्काइव `docs/` (नीचे दिए गए स्क्रीनशॉट सहित), `tests/`, और `.github/` को छोड़ देता है, इसलिए `docs/` में जाने वाले README लिंक GitHub पर काम करते हैं लेकिन इंस्टॉल की गई कॉपी में नहीं।
+
+<details>
+<summary>सोर्स चेकआउट से</summary>
 
 ```console
 cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
 ```
 
-जब तक टैग की गई रिलीज़ उपलब्ध न हों, तब तक आप इसके बजाय किसी सफल [CI रन](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) से `mcp-plugin` आर्टिफैक्ट डाउनलोड कर सकते हैं। इसमें `mcp.tar.gz` और `SHA256SUMS` शामिल हैं। चेकसम सत्यापित करें, फिर Cacti की `plugins/` डायरेक्टरी के अंदर `mcp.tar.gz` को एक्सट्रैक्ट करें ताकि परिणाम `plugins/mcp/` हो। GitHub के स्वचालित सोर्स आर्काइव एक अलग शीर्ष-स्तरीय डायरेक्टरी नाम का उपयोग करते हैं। यह आर्काइव `docs/` (नीचे दिए गए स्क्रीनशॉट सहित), `tests/`, और `.github/` को छोड़ देता है, इसलिए `docs/` में जाने वाले README लिंक GitHub पर काम करते हैं लेकिन इंस्टॉल की गई कॉपी में नहीं।
+</details>
 
 इसके बाद:
 

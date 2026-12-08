@@ -37,7 +37,7 @@ Plugin-Autoren können eigene schreibgeschützte Abilities über den Hook
 `abilities_register` registrieren; diese erscheinen für MCP-Clients ohne
 zusätzlichen Protokollcode als Tools.
 
-**Status: Vorabversion, Version 0.1.0.** Es gibt noch kein getaggtes Release.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 Bereits verfügbar:
 
@@ -136,24 +136,30 @@ Plugin die Authentifizierung.
 Das Plugin-Verzeichnis muss `mcp` heißen, nicht `plugin_mcp`. Plugin-Slug,
 Realm-Namen, Übersetzungsdomäne und URLs verwenden durchgängig `mcp`.
 
-Aus einem Quellcode-Checkout:
+Laden Sie beide Dateien in dasselbe Verzeichnis herunter und führen Sie den Befehl dort aus.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-Solange keine getaggten Releases vorliegen, können Sie stattdessen das
-Artefakt `mcp-plugin` aus einem erfolgreichen
-[CI-Lauf](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-herunterladen. Es enthält `mcp.tar.gz` und `SHA256SUMS`. Prüfen Sie die
-Prüfsumme und entpacken Sie `mcp.tar.gz` anschließend im Verzeichnis `plugins/`
-von Cacti, sodass das Ergebnis `plugins/mcp/` lautet. Die automatisch von
+Die automatisch von
 GitHub erzeugten Quellcode-Archive verwenden einen anderen Namen für das
 oberste Verzeichnis. Das Archiv lässt `docs/` (einschließlich der unten
 gezeigten Screenshots), `tests/` und `.github/` aus, sodass die README-Links
 auf `docs/` zwar auf GitHub funktionieren, nicht jedoch in einer installierten
 Kopie.
+
+<details>
+<summary>Aus einem Quellcode-Checkout</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 Anschließend:
 

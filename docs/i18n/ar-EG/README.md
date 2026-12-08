@@ -28,7 +28,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 يمكن لمؤلفي الإضافات تسجيل قدراتهم الخاصة للقراءة فقط من خلال خطّاف `abilities_register`، وتظهر لعملاء MCP كأدوات دون الحاجة لأي كود بروتوكول.
 
-**الحالة: إصدار تجريبي أولي (pre-release)، الإصدار 0.1.0.** لا يوجد إصدار موسوم (tagged release) حتى الآن.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 المتاح حاليًا:
 
@@ -108,20 +108,27 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 يجب أن يكون اسم مجلد الإضافة `mcp` وليس `plugin_mcp`. فالمعرّف المختصر للإضافة وأسماء النطاقات ونطاق الترجمة وعناوين URL كلها تستخدم `mcp`.
 
-من نسخة مستنسخة من المصدر:
+نزّل الملفين في المجلد نفسه، ثم نفّذ الأمر من ذلك المجلد.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-وإلى أن تتوفر إصدارات موسومة، يمكنك بدلًا من ذلك تنزيل حزمة `mcp-plugin`
-من [تشغيل CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml) ناجح.
-تحتوي الحزمة على `mcp.tar.gz` و`SHA256SUMS`. تحقّق من قيمة التدقيق (checksum)، ثم فك ضغط
-`mcp.tar.gz` داخل مجلد `plugins/` في Cacti بحيث يكون الناتج `plugins/mcp/`.
 تستخدم أرشيفات المصدر التلقائية في GitHub اسم مجلد أعلى مختلفًا. كما يستثني
 الأرشيف مجلدات `docs/` (بما في ذلك لقطات الشاشة أدناه) و`tests/`
 و`.github/`، لذا تعمل روابط README المتجهة إلى `docs/` على GitHub لكنها لا تعمل في النسخة المثبّتة.
+
+<details>
+<summary>من نسخة مستنسخة من المصدر</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 بعد ذلك:
 

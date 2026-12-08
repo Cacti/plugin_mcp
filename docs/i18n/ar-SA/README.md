@@ -36,7 +36,7 @@ Cacti MCP هي إضافة لنظام Cacti تتيح لعملاء الذكاء ا
 `abilities_register`، فتظهر لعملاء MCP كأدوات دون الحاجة إلى كتابة أي شيفرة
 برمجية للبروتوكول.
 
-**الحالة: إصدار تمهيدي، النسخة 0.1.0.** لا يوجد إصدار موسوم (tagged release) حتى الآن.
+**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
 
 المتوفّر حالياً:
 
@@ -125,21 +125,28 @@ Cacti MCP هي إضافة لنظام Cacti تتيح لعملاء الذكاء ا
 يجب أن يكون اسم مجلد الإضافة `mcp` وليس `plugin_mcp`. إذ تستخدم كل من الاسم
 اللطيف للإضافة وأسماء النطاقات ونطاق الترجمة وعناوين URL الاسم `mcp`.
 
-من نسخة مستخرجة من الشيفرة المصدرية:
+نزّل الملفين في المجلد نفسه، ثم نفّذ الأمر من ذلك المجلد.
+
+[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
-cd /path/to/cacti/plugins
-git clone https://github.com/somethingwithproof/plugin_mcp.git mcp
+sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 ```
 
-وإلى أن تتوفّر إصدارات موسومة، يمكنك بدلاً من ذلك تنزيل الحزمة البرمجية `mcp-plugin`
-من [تشغيل CI](https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml)
-ناجح. وتحتوي الحزمة على `mcp.tar.gz` و`SHA256SUMS`. تحقّق من المجموع
-الاختباري، ثم استخرج `mcp.tar.gz` داخل مجلد `plugins/` في Cacti ليصبح المسار
-الناتج `plugins/mcp/`. وتستخدم أرشيفات المصدر التلقائية في GitHub اسماً مختلفاً
+وتستخدم أرشيفات المصدر التلقائية في GitHub اسماً مختلفاً
 للمجلد الجذري. كما يستبعد الأرشيف المجلدات `docs/` (بما في ذلك لقطات الشاشة
 أدناه) و`tests/` و`.github/`، ولذلك تعمل روابط README المتجهة إلى `docs/` على
 GitHub، ولكنها لا تعمل في النسخة المثبّتة.
+
+<details>
+<summary>من نسخة مستخرجة من الشيفرة المصدرية</summary>
+
+```console
+cd /path/to/cacti/plugins
+git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+```
+
+</details>
 
 بعد ذلك:
 
