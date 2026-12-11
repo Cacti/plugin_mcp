@@ -12,6 +12,15 @@ updates:
     groups:
       actions:
         patterns: ['*']
+  - package-ecosystem: composer
+    directory: /
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+    groups:
+      composer:
+        patterns: ['*']
   - package-ecosystem: docker
     directories:
       - /tests/integration/apache
