@@ -12,7 +12,7 @@ name: mcp-it
 
 services:
   db:
-    image: mariadb:11.4@sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532
+    image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
