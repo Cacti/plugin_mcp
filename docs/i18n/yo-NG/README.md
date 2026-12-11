@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 </h1>
 
 <p align="center">
-	<a href="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+	<a href="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 	<a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="Ìwé-àṣẹ: GPL-2.0-or-later"></a>
 	<img src="https://img.shields.io/badge/Cacti-1.2.31%2B-2e7d32" alt="Cacti 1.2.31+">
 	<img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&amp;logoColor=white" alt="PHP 8.2+">
@@ -28,7 +28,7 @@ Cacti MCP jẹ́ ohun èlò àfikún Cacti tí ó ń gba àwọn ètò olùlo AI
 
 Àwọn òǹkọ̀wé ohun èlò àfikún lè forúkọ sílẹ̀ fún àwọn agbára kíkà-nìkan tiwọn nípasẹ̀ ìsopọ̀ `abilities_register`, wọn yóò sì farahàn sí àwọn ètò olùlo MCP gẹ́gẹ́ bí ohun èlò láìsí kòòdù ìlànà kankan.
 
-**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
+**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
 
 Ohun tí ó wà lónìí:
 
@@ -90,7 +90,7 @@ Orúkọ àpò ohun èlò àfikún náà gbọ́dọ̀ jẹ́ `mcp`, kì í ṣe
 
 Ṣe àgbàsílẹ̀ àwọn fáìlì méjèèjì sínú fódà kan náà, kí o sì ṣiṣẹ́ àṣẹ náà láti inú fódà yẹn.
 
-[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+[mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -103,7 +103,7 @@ sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>

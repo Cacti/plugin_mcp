@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 </h1>
 
 <p align="center">
-	<a href="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+	<a href="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 	<a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="라이선스: GPL-2.0-or-later"></a>
 	<img src="https://img.shields.io/badge/Cacti-1.2.31%2B-2e7d32" alt="Cacti 1.2.31+">
 	<img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&amp;logoColor=white" alt="PHP 8.2+">
@@ -34,7 +34,7 @@ Cacti 데이터를 읽을 수 있게 해주는 Cacti 플러그인입니다. 플�
 플러그인 작성자는 `abilities_register` 훅을 통해 자체 읽기 전용 어빌리티를
 등록할 수 있으며, 별도의 프로토콜 코드 없이도 MCP 클라이언트에 도구로 표시됩니다.
 
-**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
+**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
 
 현재 사용 가능한 기능:
 
@@ -127,7 +127,7 @@ Cacti 1.2.31 이상, PHP 8.2 이상 및 메인 폴러(main poller)가 필요합�
 
 두 파일을 같은 디렉터리에 다운로드한 다음 해당 디렉터리에서 명령을 실행하세요.
 
-[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+[mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -143,7 +143,7 @@ GitHub의 자동 소스 아카이브는 최상위 디렉터리 이름이
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>

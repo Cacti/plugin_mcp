@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 </h1>
 
 <p align="center">
-	<a href="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/somethingwithproof/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+	<a href="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml"><img src="https://github.com/Cacti/plugin_mcp/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 	<a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="परवाना: GPL-2.0-or-later"></a>
 	<img src="https://img.shields.io/badge/Cacti-1.2.31%2B-2e7d32" alt="Cacti 1.2.31+">
 	<img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&amp;logoColor=white" alt="PHP 8.2+">
@@ -28,7 +28,7 @@ Cacti MCP हे एक Cacti प्लगइन आहे जे AI क्ल�
 
 प्लगइन लेखक `abilities_register` हुकद्वारे त्यांच्या स्वतःच्या फक्त-वाचनीय क्षमता नोंदवू शकतात, आणि त्या कोणत्याही प्रोटोकॉल कोडशिवाय MCP क्लायंटना टूल्स म्हणून दिसतात.
 
-**[Cacti MCP v0.1.0](https://github.com/somethingwithproof/plugin_mcp/releases/tag/v0.1.0)**
+**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
 
 आज उपलब्ध:
 
@@ -90,7 +90,7 @@ Cacti MCP हे एक Cacti प्लगइन आहे जे AI क्ल�
 
 दोन्ही फाइल्स एकाच निर्देशिकेत डाउनलोड करा आणि त्याच निर्देशिकेतून कमांड चालवा.
 
-[mcp.tar.gz](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/somethingwithproof/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
+[mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) · [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS)
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -103,7 +103,7 @@ GitHub चे स्वयंचलित सोर्स आर्काइव�
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/somethingwithproof/plugin_mcp.git mcp
+git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>
