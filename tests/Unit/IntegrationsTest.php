@@ -67,6 +67,7 @@ final class IntegrationsTest extends TestCase {
 			}
 
 			if (str_contains($sql, 'FROM plugin_hooks')) {
+				$this->assertStringContainsString('`function` = ?', $sql);
 				$key = $params[1] . ':' . $params[2];
 
 				return array_key_exists($key, $existingHooks) ? 1 : false;
