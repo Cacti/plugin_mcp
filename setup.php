@@ -146,7 +146,7 @@ function plugin_mcp_upgrade() {
 
 	foreach (mcp_plugin_hooks() as [$hook, $function, $file]) {
 		$exists = db_fetch_cell_prepared(
-			'SELECT 1 FROM plugin_hooks WHERE name = ? AND hook = ? AND function = ?',
+			'SELECT 1 FROM plugin_hooks WHERE name = ? AND hook = ? AND `function` = ?',
 			['mcp', $hook, $function]
 		);
 
