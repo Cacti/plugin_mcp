@@ -3,7 +3,7 @@
 
 [info]
 name = mcp
-version = 0.1.0
+version = 0.1.1
 longname = Cacti MCP
 author = Thomas Vincent
 homepage = https://github.com/Cacti/plugin_mcp
