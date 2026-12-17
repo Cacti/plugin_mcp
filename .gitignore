@@ -1,12 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Thomas Vincent
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-__pycache__/
-.venv/
 .env
-*.egg-info/
 dist/
-build/
 
 # Integration test checkouts and run output
 tests/integration/out/
