@@ -52,6 +52,19 @@ function mcp_unit_reset_state() : void {
 
 mcp_unit_reset_state();
 
+if (!function_exists('mcp_unit_principal')) {
+	/**
+	 * Build a test principal array for unit tests.
+	 *
+	 * @param int          $userId Cacti user ID.
+	 * @param list<string> $scopes Granted token scopes.
+	 * @return array{token_id: int, token_kind: string, user_id: int, scopes: list<string>}
+	 */
+	function mcp_unit_principal(int $userId = 7, array $scopes = ['abilities:read']) : array {
+		return ['token_id' => 1, 'token_kind' => 'pat', 'user_id' => $userId, 'scopes' => $scopes];
+	}
+}
+
 if (!function_exists('__')) {
 	function __(string $text, mixed ...$args) : string {
 		return $text;
