@@ -90,7 +90,7 @@ jobs:
         if: matrix.php == '8.4'
         run: |
           mkdir -p coverage
-          vendor/bin/phpunit --configuration=phpunit.xml --coverage-clover=coverage/clover.xml
+          vendor/bin/pest --configuration=phpunit.xml --coverage-clover=coverage/clover.xml
       - name: Enforce 85% line coverage threshold
         if: matrix.php == '8.4'
         run: |
