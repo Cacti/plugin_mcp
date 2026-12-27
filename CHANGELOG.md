@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 --- develop ---
 
 * feature#28: Add tools that summarise the data behind a graph and list current problems
+* feature#30: Add read-only tools for incident timelines, monitoring coverage, graph comparisons and capacity forecasts
 
 --- 0.1.1 ---
 
