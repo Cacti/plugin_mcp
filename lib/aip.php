@@ -23,6 +23,7 @@ const MCP_ERROR_MESSAGES = [
 	'REQUEST_TOO_LARGE'      => 'The request body exceeds the size limit.',
 	'CACTI_UNAVAILABLE'      => 'Cacti is not available.',
 	'LOG_UNAVAILABLE'        => 'The Cacti log file is not readable.',
+	'GRAPH_NOT_FOUND'        => 'The graph does not exist or is not available to this user.',
 	'CAPABILITY_DENIED'      => 'The capability boundary denied this request.',
 	'CONTROL_PLANE_VIOLATION'=> 'Untrusted data attempted to access or mutate control-plane fields.',
 ];

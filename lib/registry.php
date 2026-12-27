@@ -56,6 +56,8 @@ const MCP_BUILTIN_REALMS = [
 	'cacti-list-graphs'       => 7,
 	'cacti-list-data-sources' => 3,
 	'cacti-get-clog'          => 19,
+	'cacti-get-graph-data'    => 7,
+	'cacti-get-problems'      => 3,
 ];
 
 /**

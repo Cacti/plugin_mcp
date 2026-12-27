@@ -128,6 +128,7 @@ function check(string $id, string $name, callable $test) : void {
 
 const BUILTIN_TOOLS = [
 	'cacti-get-device',
+	'cacti-get-problems',
 	'cacti-get-system-info',
 	'cacti-list-data-sources',
 	'cacti-list-devices',
@@ -337,6 +338,23 @@ function check_builtin_workflows(string $token) : void {
 		return !empty($info['cactiVersion']) && is_array($tail['lines'] ?? null)
 			&& count($tail['lines']) <= 1 && $tail['count'] === count($tail['lines']) ? null : 'invalid version or log tail';
 	});
+
+	check('W4', 'summarise the values behind a graph', static function () use ($call) {
+		$page   = $call('cacti-list-graphs', ['filter' => 'title = "it-graph"']);
+		$data   = $call('cacti-get-graph-data', ['name' => $page['graphs'][0]['name'] ?? '', 'hours' => 1, 'points' => 200]);
+		$series = $data['series'][0] ?? [];
+		$found  = array_map(static fn (string $key) => $series[$key] ?? null, ['minimum', 'maximum', 'average', 'latest', 'valueCount']);
+
+		return $found == [10, 40, 25, 40, 4] && $data['stepSeconds'] === 300 ? null : 'summary was ' . json_encode($found);
+	});
+
+	check('W5', 'report a device that is down', static function () use ($call) {
+		$data = $call('cacti-get-problems');
+		$down = array_column($data['devices'], 'state', 'displayName');
+
+		return $down === ['it-beta' => 'DOWN'] && $data['notChecked'] === [['check' => 'thresholds', 'reason' => 'NOT_INSTALLED']]
+			? null : 'problems were ' . json_encode(['devices' => $down, 'notChecked' => $data['notChecked']]);
+	});
 }
 
 function phase_main(string $ref) : void {
@@ -445,7 +463,7 @@ function phase_main(string $ref) : void {
 		}
 		$abilities = decode($response)['abilities'] ?? null;
 
-		return is_array($abilities) && count($abilities) === 6 ? null : 'abilities does not hold 6 entries';
+		return is_array($abilities) && count($abilities) === count(BUILTIN_TOOLS) ? null : 'abilities does not hold ' . count(BUILTIN_TOOLS) . ' entries';
 	});
 
 	check('C4', 'GET /v1/abilities/cacti-get-device', function () use ($user) {

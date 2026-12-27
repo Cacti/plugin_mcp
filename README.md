@@ -40,9 +40,9 @@ and the MCP server in one plugin. Each exposed ability appears as a named tool i
 
 Available today:
 
-- Nine read-only built-in abilities covering system versions, devices, sites,
-  pollers, graph trees, graphs, data sources, and a bounded, redacted Cacti log
-  tail.
+- Eleven read-only built-in abilities covering system versions, devices, sites,
+  pollers, graph trees, graphs, the data behind a graph, data sources, current
+  problems, and a bounded, redacted Cacti log tail.
 - Personal access tokens (`cmcp_pat_...`) as the only credential.
 - The Management > MCP console: expose or hide abilities, create and revoke
   tokens, read the audit log.
@@ -64,7 +64,7 @@ and the build sequence is in [docs/plan.md](docs/plan.md).
 
 ## Reading REST resources through MCP
 
-The nine built-in tools work with MCP alone. Enabling the REST plugin adds 23 optional
+The eleven built-in tools work with MCP alone. Enabling the REST plugin adds 23 optional
 read-only tools. In **Management > MCP > Abilities**, expose the tools your clients
 need. Connect with an MCP personal token. The token owner needs REST View and the
 Cacti permissions for the resource.
@@ -96,6 +96,8 @@ operation ID with `rest-get-operation`.
 | `cacti-list-graphs` | `inventory` | optional `pageSize`, `pageToken`, `filter`, `orderBy` | 7 or 5 |
 | `cacti-list-data-sources` | `inventory` | optional `pageSize`, `pageToken`, `filter`, `orderBy` | 3 |
 | `cacti-get-clog` | `system` | optional `lines` (1 to 200, default 50), `severity`, `search` | 19 or 18 |
+| `cacti-get-graph-data` | `inventory` | required `name`, such as `graphs/34`; optional `hours` (1 to 8784, default 24), `endTime`, `points` (0 to 200, default 24) | 7 |
+| `cacti-get-problems` | `system` | optional `limit` (1 to 100, default 25) | 3 or 7 |
 
 Every call also needs the **MCP and Abilities API** realm for the token owner,
 the `abilities:read` scope (every personal token has it), and an exposed
@@ -118,6 +120,38 @@ followed by `asc` or `desc`.
 | `cacti-list-graphs` | `title`, `device`, `graphTemplate`, `templateName` | `title`, `templateName`, `name` |
 | `cacti-list-data-sources` | `displayName`, `device`, `dataTemplate`, `active` | `displayName`, `name` |
 
+`cacti-get-graph-data` answers questions such as "how busy was this link last
+night?". For each series of the graph it returns the minimum, maximum, average,
+and latest value, when they occurred, how many values and gaps there were, and a
+trend of up to `points` averages. The range is the `hours` before `endTime`, an
+RFC 3339 time that defaults to now. Gaps are never counted as zero, and rows whose
+polls are not in yet are left out. RRDtool usually keeps older data as averages
+over longer steps, so a short peak in it reads lower than it was.
+`omittedSeriesCount` counts series that the graph draws but Cacti cannot export,
+such as `LINE:STACK` items.
+
+A range that holds too much detailed data returns `OUT_OF_RANGE`
+(`TIME_RANGE_TOO_LARGE`) and suggests a range that works. A graph without data
+returns `FAILED_PRECONDITION` (`GRAPH_DATA_UNAVAILABLE`). Cacti 1.2.31 also
+exports nothing when a series label contains `&` or `<`.
+
+`cacti-get-problems` answers "what is wrong now?". It lists up to `limit` entries
+of each kind, and `truncated` names the lists that have more:
+
+| List | Contents | Also needs |
+| --- | --- | --- |
+| `devices` | Enabled devices that are down, recovering, or in error, newest failure first | realm 3 |
+| `pollers` | Enabled data collectors that are down, recovering, or have not reported for 310 seconds | realm 15 |
+| `thresholds` | Thresholds of the thold plugin that are in breach (`ALERT`, `WARNING`, or `PENDING` before the alert is raised) or waiting for acknowledgment (`ACKNOWLEDGMENT_REQUIRED`), newest change first | thold enabled, and a realm that shows its thresholds |
+
+Thresholds on devices that are not up are left out: thold does not check them, so
+their last state says nothing about now. Threshold values are in the unit thold
+stores, which can differ from the unit the graph plots, for example bytes and bits.
+
+`notChecked` names each check that was skipped and why, so an empty list is not
+mistaken for good news. `polling` tells whether polling is enabled and when it
+last ran; when `late` is true, the other states are out of date.
+
 Permission scoping and secret exclusion:
 
 - `cacti-list-devices` and `cacti-get-device` query through Cacti's
@@ -126,6 +160,9 @@ Permission scoping and secret exclusion:
 - `cacti-list-trees` queries through `get_allowed_trees()` (and filters with
   `is_tree_allowed()` when available); `cacti-list-graphs` queries through
   `get_allowed_graphs()` (and filters with `is_graph_allowed()` when available).
+- `cacti-get-graph-data` reads only a graph that `get_allowed_graphs()` returns for
+  the caller, and `cacti-get-problems` lists only devices from
+  `get_allowed_devices()` and thresholds on graphs from `get_allowed_graphs()`.
 - `cacti-list-data-sources` scopes rows to the caller's allowed devices from
   `get_allowed_devices()` (and `is_device_allowed()` when available) and returns
   metadata only without querying `data_input_data` or exposing secret input

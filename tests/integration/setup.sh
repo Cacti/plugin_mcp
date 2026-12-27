@@ -189,6 +189,31 @@ PHP
 	done
 	[ "$(sql -e "SELECT COUNT(*) FROM host WHERE description LIKE 'it-%'")" = 2 ] \
 		|| { echo "devices were not created" >&2; return 1; }
+
+	# it-beta is down, and it-alpha has a graph with four known values.
+	sql -e "UPDATE host SET status = 1, status_fail_date = NOW(), status_last_error = 'no answer' WHERE description = 'it-beta'"
+	graph_fixture
+}
+
+# Create a graph on it-alpha and write 10, 20, 30, 40 to its RRD file, one value per step.
+graph_fixture() {
+	local host template data_id source rrd now i
+	host="$(sql -e "SELECT id FROM host WHERE description = 'it-alpha'")"
+	template="$(sql -e "SELECT id FROM graph_templates WHERE name = 'ACME CPU Usage (min.)'")"
+	php cli/add_graphs.php --graph-type=cg --graph-template-id="$template" --host-id="$host" --graph-title=it-graph
+	read -r data_id source < <(sql -e "SELECT dtr.local_data_id, dtr.data_source_name FROM data_template_rrd AS dtr
+		INNER JOIN data_local AS dl ON dl.id = dtr.local_data_id WHERE dl.host_id = $host ORDER BY dl.id DESC LIMIT 1")
+	# Cacti chooses the file name the first time it needs the path.
+	rrd="$(DATA_ID="$data_id" php -r '$no_http_headers = true; require "include/cli_check.php"; print get_data_source_path((int) getenv("DATA_ID"), true);')"
+	[[ "$rrd" == "$CACTI/rra/"*.rrd ]] || { echo "the graph has no RRD path" >&2; return 1; }
+	mkdir -p "$(dirname "$rrd")"
+	now=$(($(date +%s) / 300 * 300))
+	rrdtool create "$rrd" --step 300 --start $((now - 1500)) "DS:$source:GAUGE:600:U:U" RRA:AVERAGE:0.5:1:600 RRA:MAX:0.5:1:600
+	rrdtool update "$rrd" "$((now - 1200)):10"
+	for i in 1 2 3; do
+		rrdtool update "$rrd" "$((now - 1200 + i * 300)):$((10 + i * 10))"
+	done
+	chown -R www-data:www-data rra
 }
 
 cmd_guest() {

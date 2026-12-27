@@ -12,6 +12,7 @@ parameters:
 		- lib/capability_guard.php
 		- lib/integrations.php
 		- lib/mcp_server.php
+		- lib/monitoring.php
 		- lib/origin.php
 		- lib/providers.php
 		- lib/registry.php
