@@ -158,7 +158,7 @@ $audit     = function ($id, $name, $outcome) {};
 
 // built-ins only
 $registry = mcp_registry();
-check(count($registry->discover($principal)) === 9, 'Nine built-ins');
+check(count($registry->discover($principal)) === 11, 'Eleven built-ins');
 check($registry->discover(['user_id' => 8] + $principal) === [], 'Provider realm isolation');
 $result = $registry->execute($principal, 'cacti-get-system-info', new stdClass(), $audit);
 check($result['result'] === ['cactiVersion' => '1.2.31', 'pluginVersion' => plugin_mcp_version()['version'], 'abilitiesApiVersion' => '2'], 'System info');
@@ -235,7 +235,7 @@ $hooks = [
 ];
 $logs     = [];
 $registry = mcp_registry();
-check(count($registry->discover($principal)) === 9, 'A failing plugin leaves only the built-ins');
+check(count($registry->discover($principal)) === 11, 'A failing plugin leaves only the built-ins');
 check($registry->get($principal, 'fixture-half-done') === null, 'Partial registration discarded');
 check(count(array_filter($logs, fn ($log) => str_contains($log[0], 'registration failed'))) === 1, 'Failure logged once');
 check($logs[0] === ['MCP: ability registration failed for plugin fixture (RuntimeException)', false, 'MCP'], 'Failure log text');
@@ -253,19 +253,19 @@ check($logs === [['MCP: ability registration failed for plugin fixture (RuntimeE
 // reserved_namespace: a plugin named cacti cannot register as a built-in
 $hooks = [['name' => 'cacti', 'file' => 'setup.php', 'function' => 'fixture_register'], ['name' => 'cacti', 'file' => 'setup.php', 'function' => 'fixture_spoof']];
 $logs  = [];
-check(count(mcp_registry()->all()) === 9 && !array_intersect(['fixture-ok-one', 'cacti-spoofed-thing'], array_column(mcp_registry()->all(), 'id')), 'Plugin named cacti is skipped, even for a cacti-* id');
+check(count(mcp_registry()->all()) === 11 && !array_intersect(['fixture-ok-one', 'cacti-spoofed-thing'], array_column(mcp_registry()->all(), 'id')), 'Plugin named cacti is skipped, even for a cacti-* id');
 check($logs[0] === ['MCP: ability registration skipped for plugin cacti: reserved namespace', false, 'MCP'], 'Reserved namespace logged');
 
 // a later healthy plugin still registers after a failing one
 $hooks    = [$hooks[0], ['name' => 'fixture', 'file' => 'setup.php', 'function' => 'fixture_register']];
 $registry = mcp_registry();
-check(count($registry->discover($principal)) === 9, 'A plugin ability is hidden until an admin exposes it');
+check(count($registry->discover($principal)) === 11, 'A plugin ability is hidden until an admin exposes it');
 check($registry->get($principal, 'fixture-ok-one') === null, 'Hidden plugin ability is absent');
 rejects(fn () => $registry->execute($principal, 'fixture-ok-one', new stdClass(), $audit), 'ABILITY_NOT_FOUND');
 $exposureRows = [['id' => 'fixture-ok-one', 'exposed' => '1'], ['id' => 'cacti-get-device', 'exposed' => '0']];
 mcp_exposure_map(true);
 $ids = array_column($registry->discover($principal), 'id');
-check(count($ids) === 9 && in_array('fixture-ok-one', $ids, true) && !in_array('cacti-get-device', $ids, true), 'Stored exposure overrides the defaults');
+check(count($ids) === 11 && in_array('fixture-ok-one', $ids, true) && !in_array('cacti-get-device', $ids, true), 'Stored exposure overrides the defaults');
 check($registry->execute($principal, 'fixture-ok-one', new stdClass(), $audit)['result']['version'] === 'ok', 'Plugin ability executes');
 $reads = $exposureReads;
 $registry->discover($principal);

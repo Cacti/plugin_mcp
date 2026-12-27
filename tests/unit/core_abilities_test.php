@@ -131,11 +131,11 @@ describe('Core Abilities', function () {
 		}
 	});
 
-	it('marks all nine built-in abilities as read-only, non-destructive, and idempotent', function () use (&$registry) : void {
+	it('marks all eleven built-in abilities as read-only, non-destructive, and idempotent', function () use (&$registry) : void {
 		$all = $registry->all();
 		$ids = array_column($all, 'id');
 
-		expect($all)->toHaveCount(9);
+		expect($all)->toHaveCount(11);
 
 		foreach ([
 			'cacti-get-system-info',
@@ -147,6 +147,8 @@ describe('Core Abilities', function () {
 			'cacti-list-graphs',
 			'cacti-list-data-sources',
 			'cacti-get-clog',
+			'cacti-get-graph-data',
+			'cacti-get-problems',
 		] as $expected) {
 			expect($ids)->toContain($expected);
 		}
@@ -434,7 +436,7 @@ describe('Core Abilities', function () {
 			->and(mcp_redact_log_line('DB_PASS=alpha'))->toBe('DB_PASS=[redacted]');
 
 		// Inline complete, unclosed, and trailing PEM private key markers are redacted.
-		expect(mcp_redact_log_line('key=-----BEGIN PRIVATE KEY-----MIIEvQIBADAN-----END PRIVATE KEY-----'))
+		expect(mcp_redact_log_line('key=-----BEGIN PRIVATE KEY-----MIIEvQIBADAN-----END PRIVATE KEY-----')) // gitleaks:allow
 			->toBe('key=[redacted]')
 			->and(mcp_redact_log_line('2026-11-26 10:00:00 - ERROR -----BEGIN RSA PRIVATE KEY-----'))
 			->toBe('2026-11-26 10:00:00 - ERROR [redacted]')
@@ -445,8 +447,8 @@ describe('Core Abilities', function () {
 		$logFile = $tempDir . '/pem.log';
 		file_put_contents($logFile, implode("\n", [
 			'2026-11-26 10:00:00 - INFO before key',
-			'-----BEGIN PRIVATE KEY-----',
-			'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCsecretBodyOne',
+			'-----BEGIN PRIVATE KEY-----', // gitleaks:allow
+			'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCsecretBodyOne', // gitleaks:allow
 			'QWERTYUIOPASDFGHJKLZXCVBNM1234567890secretBodyTwo==',
 			'-----END PRIVATE KEY-----',
 			'2026-11-26 10:00:01 - INFO after key',
@@ -478,7 +480,7 @@ describe('Core Abilities', function () {
 		// Unclosed PEM block (missing END footer) fails closed through EOF, and single-line PEM in file does not leak into following lines.
 		$unclosedLog = $tempDir . '/pem_unclosed.log';
 		file_put_contents($unclosedLog, implode("\n", [
-			'2026-11-26 10:00:00 - INFO inline -----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----',
+			'2026-11-26 10:00:00 - INFO inline -----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----', // gitleaks:allow
 			'2026-11-26 10:00:01 - INFO ok',
 			"-----BEGIN PRI\u{200B}VATE KEY-----",
 			'unclosedSecretBodyLine999',

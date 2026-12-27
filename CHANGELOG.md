@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 ## ChangeLog
 
+--- develop ---
+
+* feature#28: Add tools that summarise the data behind a graph and list current problems
+
 --- 0.1.1 ---
 
 * issue#17: Point the plugin homepage and the translation catalogs' bug reports at the Cacti repository
