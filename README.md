@@ -123,7 +123,8 @@ followed by `asc` or `desc`.
 `cacti-get-graph-data` answers questions such as "how busy was this link last
 night?". For each series of the graph it returns the minimum, maximum, average,
 and latest value, when they occurred, how many values and gaps there were, and a
-trend of up to `points` averages. The range is the `hours` before `endTime`, an
+trend of up to `points` averages. It returns at most 50 series, and `truncated` is
+true when the graph has more. The range is the `hours` before `endTime`, an
 RFC 3339 time that defaults to now. Gaps are never counted as zero, and rows whose
 polls are not in yet are left out. RRDtool usually keeps older data as averages
 over longer steps, so a short peak in it reads lower than it was.

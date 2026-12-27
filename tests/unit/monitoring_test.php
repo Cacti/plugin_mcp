@@ -20,6 +20,26 @@ function mcp_monitoring_reason(callable $call) : string {
 	return 'no error';
 }
 
+/** Give graph 101 $series drawn items and RRD files as local_data_id => [last update, step, [[steps, rows], ...]]. */
+function mcp_monitoring_files(int $series, array $files) : void {
+	$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared']  = static fn () => (string) $series;
+	$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'dtr.local_data_id')
+		? array_map(fn (int $id) => ['local_data_id' => (string) $id], array_keys($files))
+		: [];
+	$GLOBALS['mcp_unit_rrd_info'] = array_map(fn (array $file) => [
+		'last_update' => (string) $file[0],
+		'step'        => (string) $file[1],
+		'rra'         => array_map(fn (array $rra) => ['pdp_per_row' => (string) $rra[0], 'rows' => (string) $rra[1]], $file[2]),
+	], $files);
+}
+
+/** The first recorded query on $table, with its whitespace collapsed. */
+function mcp_monitoring_sql(string $table) : string {
+	$sql = array_filter(array_column($GLOBALS['mcp_unit_state']['queries'], 'sql'), fn (string $q) => str_contains($q, "FROM $table"));
+
+	return (string) preg_replace('/\s+/', ' ', reset($sql) ?: '');
+}
+
 /** A thold_data row in alert; $values overrides columns. */
 function mcp_monitoring_threshold(array $values = []) : array {
 	return $values + [
@@ -44,7 +64,8 @@ beforeEach(function () : void {
 	$GLOBALS['mcp_unit_state']['settings']        = [
 		'poller_enabled' => 'on', 'poller_interval' => '300', 'cron_interval' => '300', 'poller_lastrun_1' => (string) time(),
 	];
-	$GLOBALS['mcp_unit_xport'] = null;
+	$GLOBALS['mcp_unit_xport']    = null;
+	$GLOBALS['mcp_unit_rrd_info'] = [];
 	mcp_exposure_map(true);
 });
 
@@ -202,12 +223,16 @@ describe('cacti-get-graph-data', function () : void {
 		expect(mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101'])['omittedSeriesCount'])->toBe(1);
 	});
 
+	it('counts every item type that draws a series', function () : void {
+		mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101']);
+
+		// LINE1 to LINE3, AREA, STACK and LINE:STACK in Cacti's global_constants.php.
+		expect(implode("\n", array_column($GLOBALS['mcp_unit_state']['queries'], 'sql')))->toContain('graph_type_id IN (4, 5, 6, 7, 8, 20)');
+	});
+
 	it('refuses a range that would not fit in memory and says what would', function () : void {
 		// Five-minute data kept for a year, next to a daily archive kept for longer.
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared']  = static fn () => '2';
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'data_source_profiles_rra')
-			? [['id' => '1', 'seconds' => '300', 'row_count' => '105408'], ['id' => '1', 'seconds' => '86400', 'row_count' => '1000']]
-			: [];
+		mcp_monitoring_files(2, [5 => [time(), 300, [[1, 105408], [288, 1000]]]]);
 		$GLOBALS['mcp_unit_xport_call'] = null;
 		$run = fn (int $hours, string $end = '') => mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101', 'hours' => $hours] + ($end === '' ? [] : ['endTime' => $end]));
 
@@ -219,21 +244,21 @@ describe('cacti-get-graph-data', function () : void {
 			->and($run(8760, gmdate('Y-m-d\TH:i:s\Z', time() - 400 * 86400))['graph'])->toBe('graphs/101');
 	});
 
-	it('estimates the step RRDtool exports at', function (array $archives, int $age, int $step) : void {
-		$archives = array_map(fn (array $a) => array_combine(['id', 'seconds', 'row_count'], $a), $archives);
+	it('estimates the step RRDtool exports at', function (array $files, int $age, int $step) : void {
+		mcp_monitoring_files(1, array_map(fn (array $file) => [time() - $file[0], $file[1], $file[2]], $files));
 
-		expect(mcp_graph_step($archives, time() - $age))->toBe($step);
+		expect(mcp_graph_step(mcp_graph_archives(101), time() - $age))->toBe($step);
 	})->with([
-		'finest archive that covers' => [[[1, 60, 1000], [1, 300, 1000]], 50000, 60],
-		'coarser one further back'   => [[[1, 60, 1000], [1, 300, 1000]], 200000, 300],
-		'none covers'                => [[[1, 60, 1000], [1, 300, 1000]], 900000, 60],
-		'two profiles'               => [[[1, 420, 100000], [2, 300, 100000]], 86400, 60],
+		'finest archive that covers'   => [[5 => [0, 60, [[1, 1000], [5, 1000]]]], 50000, 60],
+		'coarser one further back'     => [[5 => [0, 60, [[1, 1000], [5, 1000]]]], 200000, 300],
+		'none covers'                  => [[5 => [0, 60, [[1, 1000], [5, 1000]]]], 900000, 60],
+		'fine one of a file gone stale' => [[5 => [150000, 60, [[1, 1000], [5, 1000]]]], 200000, 60],
+		'archives not multiples'       => [[5 => [0, 300, [[2, 100000], [3, 100000]]], 6 => [0, 600, [[1, 100000]]]], 86400, 300],
+		'two files with other steps'   => [[5 => [0, 420, [[1, 100000]]], 6 => [0, 300, [[1, 100000]]]], 86400, 60],
 	]);
 
 	it('advises a range that it then accepts', function () : void {
-		$archives = [['id' => '1', 'seconds' => '60', 'row_count' => '129600'], ['id' => '1', 'seconds' => '300', 'row_count' => '105408']];
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared']  = static fn () => '2';
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'data_source_profiles_rra') ? $archives : [];
+		mcp_monitoring_files(2, [5 => [time(), 60, [[1, 129600], [5, 105408]]]]);
 
 		expect(fn () => mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101', 'hours' => 8760]))
 			->toThrow(AbilitiesError::class, 'at most 416 hours')
@@ -241,17 +266,22 @@ describe('cacti-get-graph-data', function () : void {
 	});
 
 	it('never advises zero hours', function () : void {
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_cell_prepared']  = static fn () => '300';
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'data_source_profiles_rra')
-			? [['id' => '1', 'seconds' => '10', 'row_count' => '100000']] : [];
+		mcp_monitoring_files(300, [5 => [time(), 10, [[1, 100000]]]]);
 
 		expect(fn () => mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101']))->toThrow(AbilitiesError::class, 'too many series');
 	});
 
-	it('fails when the profile lookup fails', function () : void {
-		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'data_source_profiles_rra') ? false : [];
+	it('leaves a missing file to the export', function () : void {
+		mcp_monitoring_files(2, [5 => [time(), 300, [[1, 105408]]]]);
+		$GLOBALS['mcp_unit_rrd_info'] = [];
 
-		expect(fn () => mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101']))->toThrow(RuntimeException::class, 'Data source profile query failed');
+		expect(mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101', 'hours' => 8760])['graph'])->toBe('graphs/101');
+	});
+
+	it('fails when the data source lookup fails', function () : void {
+		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static fn (string $sql) => str_contains($sql, 'dtr.local_data_id') ? false : [];
+
+		expect(fn () => mcp_monitoring_run('cacti-get-graph-data', ['name' => 'graphs/101']))->toThrow(RuntimeException::class, 'Data source query failed');
 	});
 
 	it('fails when the graph lookup fails', function () : void {
@@ -275,7 +305,8 @@ describe('cacti-get-problems', function () : void {
 			->and($data['checkTime'])->toMatch('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/');
 	});
 
-	it('flags polling that stopped', function (string $enabled, int $age, bool $late) : void {
+	it('flags polling that stopped', function (string $enabled, int $age, bool $late, string $cron = '300') : void {
+		$GLOBALS['mcp_unit_state']['settings']['cron_interval']    = $cron;
 		$GLOBALS['mcp_unit_state']['settings']['poller_enabled']   = $enabled;
 		$GLOBALS['mcp_unit_state']['settings']['poller_lastrun_1'] = $age < 0 ? '' : (string) (time() - $age);
 		$polling = mcp_monitoring_run('cacti-get-problems')['polling'];
@@ -286,6 +317,7 @@ describe('cacti-get-problems', function () : void {
 		'two runs missed'  => ['on', 700, true],
 		'never ran'        => ['on', -1, true],
 		'off and overdue'  => ['', 700, true],
+		'slower cron job'  => ['on', 700, false, '600'],
 	]);
 
 	it('lists enabled devices that are not up, newest failure first', function () : void {
@@ -313,10 +345,12 @@ describe('cacti-get-problems', function () : void {
 		);
 		$data = mcp_monitoring_run('cacti-get-problems', ['limit' => 2]);
 
-		expect($data['devices'])->toHaveCount(2)->and($data['truncated'])->toBe(['devices']);
+		expect($data['devices'])->toHaveCount(2)->and($data['truncated'])->toBe(['devices'])
+			// Exactly as many as the limit is a complete list.
+			->and(mcp_monitoring_run('cacti-get-problems', ['limit' => 3])['truncated'])->toBe([]);
 	});
 
-	it('lists data collectors that are down or silent', function () : void {
+	it('lists data collectors that are down, recovering or silent', function () : void {
 		$GLOBALS['mcp_unit_state']['pollers'] = [
 			['id' => '2', 'name' => 'Edge', 'hostname' => 'p2', 'status' => '3', 'last_status' => '2026-11-26 00:00:00', 'silent' => '0'],
 			['id' => '3', 'name' => 'Quiet', 'hostname' => 'p3', 'status' => '2', 'last_status' => null, 'silent' => '1'],
@@ -327,6 +361,10 @@ describe('cacti-get-problems', function () : void {
 			['name' => 'pollers/2', 'displayName' => 'Edge', 'hostname' => 'p2', 'state' => 'DOWN', 'lastStatusTime' => '2026-11-26T00:00:00Z'],
 			['name' => 'pollers/3', 'displayName' => 'Quiet', 'hostname' => 'p3', 'state' => 'HEARTBEAT', 'lastStatusTime' => null],
 		]);
+
+		$silent = 'IFNULL(UNIX_TIMESTAMP() - UNIX_TIMESTAMP(p.last_status), ' . PHP_INT_MAX . ') > 310';
+		expect(mcp_monitoring_sql('poller AS p'))
+			->toContain("WHERE IFNULL(p.disabled, '') <> 'on' AND (p.status IN (3, 5, 6) OR (p.status <> 0 AND $silent)) ORDER BY p.id ASC");
 	});
 
 	it('checks only what the user may see', function () : void {
@@ -355,7 +393,7 @@ describe('cacti-get-problems with thold', function () : void {
 		$GLOBALS['mcp_unit_thresholds']                        = [mcp_monitoring_threshold()];
 		$GLOBALS['mcp_unit_state']['callbacks']['db_fetch_assoc_prepared'] = static function (string $sql, array $params) : array|false {
 			if (str_contains($sql, 'FROM plugin_realms')) {
-				return [['id' => '42']];
+				return $params === ['thold', 'thold_graph.php', 'thold.php'] ? [['id' => '42']] : [];
 			}
 
 			if (str_contains($sql, 'FROM thold_data')) {
@@ -403,9 +441,13 @@ describe('cacti-get-problems with thold', function () : void {
 
 	it('asks only for thresholds thold is checking now', function () : void {
 		mcp_monitoring_run('cacti-get-problems');
-		$sql = array_values(array_filter(array_column($GLOBALS['mcp_unit_state']['queries'], 'sql'), fn (string $q) => str_contains($q, 'FROM thold_data')))[0];
 
-		expect($sql)->toContain("h.status = 3 AND IFNULL(h.disabled, '') <> 'on'");
+		expect(mcp_monitoring_sql('thold_data'))->toContain(
+			"WHERE h.status = 3 AND IFNULL(h.disabled, '') <> 'on' AND h.deleted = '' "
+			. "AND td.thold_per_enabled = 'on' AND (td.thold_template_id = 0 OR td.template_enabled <> 'on' OR td.thold_enabled = 'on') "
+			. "AND (td.acknowledgment = 'on' OR (CASE td.thold_type WHEN 1 THEN td.bl_alert ELSE td.thold_alert END) <> 0) "
+			. 'ORDER BY td.lastchanged DESC, td.id ASC'
+		);
 	});
 
 	it('gives null for a value that was never read', function () : void {

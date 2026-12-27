@@ -276,9 +276,10 @@ jobs:
             if (!$found) { fwrite(STDERR, "Created token missing from tokens.php --list\n"); exit(1); }
           ' "$TOKEN_ID" "$ADMIN_ID"
 
+          BUILTINS="$(php -r 'require "plugins/mcp/lib/registry.php"; print count(MCP_BUILTIN_REALMS);')"
           STATS="$(php plugins/mcp/scripts/ss_mcp_stats.php)"
           echo "Script server stats: $STATS"
-          echo "$STATS" | grep -Eq '^abilities_total:9 abilities_enabled:9 active_tokens:1 audit_events_24h:[0-9]+ capability_blocks:0$'
+          echo "$STATS" | grep -Eq "^abilities_total:${BUILTINS} abilities_enabled:${BUILTINS} active_tokens:1 audit_events_24h:[0-9]+ capability_blocks:0\$"
 
           php -r '
             chdir($argv[1]);
@@ -301,7 +302,7 @@ jobs:
 
           php plugins/mcp/tokens.php --revoke="$TOKEN_ID"
           STATS_AFTER="$(php plugins/mcp/scripts/ss_mcp_stats.php)"
-          echo "$STATS_AFTER" | grep -Eq '^abilities_total:9 abilities_enabled:9 active_tokens:0 audit_events_24h:[0-9]+ capability_blocks:0$'
+          echo "$STATS_AFTER" | grep -Eq "^abilities_total:${BUILTINS} abilities_enabled:${BUILTINS} active_tokens:0 audit_events_24h:[0-9]+ capability_blocks:0\$"
         working-directory: cacti
 
       - name: Verify disable, uninstall token revocation, and reinstall lifecycle

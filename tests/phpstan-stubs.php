@@ -134,3 +134,7 @@ function is_device_allowed(int $device_id, int $user_id = 0) : bool {
 function rrdtool_function_xport(int $local_graph_id, int $rra_id, array $xport_data_array, array &$xport_meta, int $user = 0) : mixed {
 	return false;
 }
+
+function rrdtool_function_info(int $local_data_id) : mixed {
+	return false;
+}

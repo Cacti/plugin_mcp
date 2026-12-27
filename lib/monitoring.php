@@ -46,7 +46,7 @@ function mcp_register_monitoring(AbilitiesRegistry $registry) : void {
 		'label'       => 'Get graph data',
 		'description' => 'Summarise the data behind one permitted graph, for example graphs/34, over a time range: the minimum, '
 			. 'maximum, average and latest value of each series, and a short trend. Values are in the unit the graph plots, which '
-			. 'can differ from the unit of a threshold on the same data. Older data is usually stored as averages over longer '
+			. 'can differ from the unit of a threshold on the same data. It returns at most 50 series; truncated says there are more. Older data is usually stored as averages over longer '
 			. 'steps, so short peaks in it read lower than they were. omittedSeriesCount counts drawn series Cacti cannot export.',
 		'category'     => 'inventory',
 		'input_schema' => [
@@ -107,9 +107,9 @@ function mcp_register_monitoring(AbilitiesRegistry $registry) : void {
 	$registry->register('cacti-get-problems', [
 		'label'       => 'Get current problems',
 		'description' => 'List what is wrong now: enabled devices that are down, recovering or in error, data collectors that are '
-			. 'down or silent, and thold thresholds in breach or waiting for acknowledgment. Thresholds on devices that are not up '
-			. 'are left out, because thold does not check them. Threshold values are in the unit thold stores. Read notChecked before concluding that nothing '
-			. 'is wrong: it names the checks this user cannot make. When polling is late, the states are out of date.',
+			. 'down, recovering or silent, and thold thresholds in breach or waiting for acknowledgment. Thresholds on devices '
+			. 'that are not up are left out, because thold does not check them. Threshold values are in the unit thold stores. '
+			. 'Read notChecked before concluding that nothing is wrong: it names the checks this user cannot make. When polling is late, the states are out of date.',
 		'category'     => 'system',
 		'input_schema' => [
 			'type'       => 'object',
@@ -220,9 +220,10 @@ function mcp_graph_data(int $user, stdClass $args) : array {
 	}
 	$graph = reset($rows);
 	$drawn = mcp_graph_series_count($id);
-	mcp_graph_assert_size($id, $start, $end, $drawn);
 
 	include_once $config['library_path'] . '/rrd.php';
+
+	mcp_graph_assert_size($id, $start, $end, $drawn);
 
 	$ignored = [];
 	$export  = rrdtool_function_xport($id, 0, ['graph_start' => $start, 'graph_end' => $end, 'export_csv' => true], $ignored, $user);
@@ -298,22 +299,10 @@ function mcp_graph_series_count(int $id) : int {
  * @throws AbilitiesError When the export would hold too many values.
  */
 function mcp_graph_assert_size(int $id, int $start, int $end, int $series) : void {
-	$archives = db_fetch_assoc_prepared(
-		'SELECT DISTINCT dsp.id, dsp.step * dspr.steps AS seconds, dspr.rows AS row_count
-			FROM graph_templates_item AS gti
-			INNER JOIN data_template_rrd AS dtr ON dtr.id = gti.task_item_id
-			INNER JOIN data_template_data AS dtd ON dtd.local_data_id = dtr.local_data_id
-			INNER JOIN data_source_profiles AS dsp ON dsp.id = dtd.data_source_profile_id
-			INNER JOIN data_source_profiles_rra AS dspr ON dspr.data_source_profile_id = dsp.id
-			WHERE gti.local_graph_id = ? AND dtr.local_data_id > 0',
-		[$id]
-	);
+	$archives = mcp_graph_archives($id);
 
-	if ($archives === false) {
-		throw new RuntimeException('Data source profile query failed');
-	}
-
-	// Without a profile there is no archive to read, and the export reports that itself.
+	/* Without a readable file there is nothing to size, and the export reports that itself. Cacti
+	 * 1.2.31 also cannot read a file whose path has a space, but it caps every export at 10000 rows. */
 	if ($archives === []) {
 		return;
 	}
@@ -341,31 +330,68 @@ function mcp_graph_assert_size(int $id, int $start, int $end, int $series) : voi
 }
 
 /**
- * The step at which RRDtool exports a range that begins at $start. It reads the
- * finest archive that reaches back far enough, and brings data sources with
- * different steps to their greatest common divisor.
+ * The archives in the RRD files behind a graph. They are read from the files because a data
+ * source profile can change after its files were made, and RRDtool counts an archive back from
+ * the last update of the file, which can be long ago.
  *
- * @param list<array<string, mixed>> $archives Archives as id (of the profile), seconds, and row_count.
- * @param int                        $start    Start of the range as a Unix time.
+ * @param int $id Graph ID.
+ * @return list<array{source: int, seconds: int, start: int}> Data source, step, and oldest time of each archive.
+ */
+function mcp_graph_archives(int $id) : array {
+	$sources = db_fetch_assoc_prepared(
+		'SELECT DISTINCT dtr.local_data_id
+			FROM graph_templates_item AS gti
+			INNER JOIN data_template_rrd AS dtr ON dtr.id = gti.task_item_id
+			WHERE gti.local_graph_id = ? AND dtr.local_data_id > 0',
+		[$id]
+	);
+
+	if ($sources === false) {
+		throw new RuntimeException('Data source query failed');
+	}
+	$archives = [];
+
+	foreach ($sources as $source) {
+		$info = rrdtool_function_info((int) $source['local_data_id']);
+
+		foreach (is_array($info) ? (array) ($info['rra'] ?? []) : [] as $archive) {
+			$seconds    = max(1, (int) ($info['step'] ?? 0) * (int) ($archive['pdp_per_row'] ?? 0));
+			$last       = (int) ($info['last_update'] ?? 0);
+			$archives[] = [
+				'source'  => (int) $source['local_data_id'],
+				'seconds' => $seconds,
+				'start'   => $last - $last % $seconds - $seconds * (int) ($archive['rows'] ?? 0),
+			];
+		}
+	}
+
+	return $archives;
+}
+
+/**
+ * The finest step at which RRDtool can export a range that begins at $start. It reads an
+ * archive that reaches back far enough, or any archive when none does, and brings data
+ * sources with different steps to their greatest common divisor.
+ *
+ * @param list<array{source: int, seconds: int, start: int}> $archives Archives from mcp_graph_archives().
+ * @param int                                                $start    Start of the range as a Unix time.
  * @return int Step in seconds.
  */
 function mcp_graph_step(array $archives, int $start) : int {
-	$finest   = [];
+	$all      = [];
 	$covering = [];
 
 	foreach ($archives as $archive) {
-		$profile          = (int) $archive['id'];
-		$seconds          = max(1, (int) $archive['seconds']);
-		$finest[$profile] = min($finest[$profile] ?? PHP_INT_MAX, $seconds);
+		$all[$archive['source']][] = $archive['seconds'];
 
-		if ($seconds * (int) $archive['row_count'] >= time() - $start) {
-			$covering[$profile] = min($covering[$profile] ?? PHP_INT_MAX, $seconds);
+		if ($archive['start'] <= $start) {
+			$covering[$archive['source']][] = $archive['seconds'];
 		}
 	}
 	$step = 0;
 
-	// When no archive reaches back far enough, RRDtool's choice depends on the file, so assume the finest.
-	foreach ($covering + $finest as $seconds) {
+	// RRDtool's choice also depends on the step it is asked for, so allow for every archive it could take.
+	foreach (array_merge(...array_values($covering + $all)) as $seconds) {
 		while ($seconds > 0) {
 			[$step, $seconds] = [$seconds, $step % $seconds];
 		}
