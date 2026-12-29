@@ -5,6 +5,7 @@
 require_once __DIR__ . '/../lib/storage.php';
 
 $row           = null;
+$accounts      = null;
 $writes        = [];
 $exposureRows  = [];
 $reads         = 0;
@@ -67,7 +68,14 @@ function is_realm_allowed($realm, $user = false) {
 }
 
 function db_fetch_row_prepared($sql, $params = [], $log = true, $db_conn = false) {
-	global $row;
+	global $row, $accounts;
+
+	if ($accounts instanceof PDO) {
+		$statement = $accounts->prepare($sql);
+		$statement->execute($params);
+
+		return $statement->fetch(PDO::FETCH_ASSOC);
+	}
 
 	return $row === null ? false : $row + ['token_hash' => $params[0]];
 }
@@ -101,6 +109,35 @@ rejects(fn () => mcp_authenticate('Bearer ' . $token), 'INVALID_TOKEN');
 $row = null;
 rejects(fn () => mcp_authenticate('Bearer ' . $token), 'INVALID_TOKEN');
 $writes = [];
+
+// Account state: the plugin's own queries run against real rows. A locked owner is refused like a disabled one.
+$accounts = new PDO('sqlite::memory:');
+$accounts->exec("CREATE TABLE user_auth (id INTEGER, enabled TEXT NOT NULL DEFAULT 'on', locked TEXT NOT NULL DEFAULT '')");
+$accounts->exec('CREATE TABLE plugin_mcp_token (id INTEGER, user_id INTEGER, token_hash TEXT, scopes TEXT, revoked INTEGER, expires_at INTEGER)');
+$accounts->exec('INSERT INTO user_auth (id) VALUES (7)');
+$accounts->prepare("INSERT INTO plugin_mcp_token VALUES (4, 7, ?, '[\"abilities:read\"]', 0, ?)")->execute([mcp_token_hash($token), time() + 3600]);
+
+foreach ([['on', '', true], ['', '', false], ['on', 'on', false], ['', 'on', false], ['on', '', true]] as [$enabled, $locked, $accepted]) {
+	$accounts->prepare('UPDATE user_auth SET enabled = ?, locked = ?')->execute([$enabled, $locked]);
+	$state = "enabled='$enabled' locked='$locked'";
+
+	try {
+		$authenticated = mcp_authenticate('Bearer ' . $token)['user_id'] === 7;
+	} catch (AbilitiesError $error) {
+		check($error->reason === 'INVALID_TOKEN', 'Refusal reason for ' . $state);
+		$authenticated = false;
+	}
+	check($authenticated === $accepted, 'Token authentication for ' . $state);
+
+	try {
+		$created = mcp_token_create(7, 30) !== '';
+	} catch (InvalidArgumentException $error) {
+		$created = false;
+	}
+	check($created === $accepted, 'Token creation for ' . $state);
+}
+$accounts = null;
+$writes   = [];
 
 // mcp_is_exposed
 check(mcp_is_exposed('thold-list-thresholds', 'thold', []) === false, 'plugin_default_hidden');

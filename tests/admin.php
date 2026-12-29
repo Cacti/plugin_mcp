@@ -106,8 +106,17 @@ function db_affected_rows($db_conn = false) {
 	return 2;
 }
 
+$accounts = null;
+
 function db_fetch_assoc_prepared($sql, $params = []) {
-	global $queries, $guestId;
+	global $queries, $guestId, $accounts;
+
+	if ($accounts instanceof PDO) {
+		$statement = $accounts->prepare($sql);
+		$statement->execute($params);
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
 
 	if (str_starts_with($sql, 'SELECT id FROM user_auth WHERE username = ?')) {
 		return $params[0] === $guestId ? [['id' => (string) $guestId]] : [];
@@ -222,6 +231,18 @@ check(mcp_admin_may_create_for(2, 2, false) === true, 'Own token needs nothing e
 check(mcp_admin_may_create_for(2, 5, false) === false, 'Another user needs the user realm');
 check(mcp_admin_may_create_for(2, 5, true) === true, 'User admin may create for another user');
 check(mcp_admin_may_create_for(0, 0, true) === false && mcp_admin_may_create_for(2, 0, true) === false && mcp_admin_may_create_for(0, 2, true) === false, 'Unknown users are refused');
+
+// mcp_admin_token_owners: the form offers only accounts that may hold a token
+$accounts = new PDO('sqlite::memory:');
+$accounts->exec('CREATE TABLE user_auth (id INTEGER, username TEXT, enabled TEXT, locked TEXT)');
+$accounts->exec("INSERT INTO user_auth VALUES (2, 'zoe', 'on', ''), (3, 'adam', 'on', ''), (4, 'locked', 'on', 'on'), (5, 'disabled', '', ''), (50, 'guest', 'on', '')");
+$owners = fn (int $actor, bool $all) : array => array_column(mcp_admin_token_owners($actor, $all), 'username');
+check($owners(2, true) === ['adam', 'zoe'], 'A user admin is offered enabled, unlocked accounts by name: ' . json_encode($owners(2, true)));
+check($owners(2, false) === ['zoe'], 'Others are offered only themselves');
+check($owners(4, false) === [] && $owners(5, false) === [] && $owners(50, false) === [], 'A locked, disabled or guest account is not offered');
+$accounts->exec("UPDATE user_auth SET locked = '' WHERE id = 4");
+check($owners(2, true) === ['adam', 'locked', 'zoe'] && $owners(4, false) === ['locked'], 'An unlocked account is offered again');
+$accounts = null;
 
 // one-time form nonce
 $session = [];

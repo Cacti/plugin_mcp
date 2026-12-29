@@ -132,8 +132,8 @@ function mcp_authenticate(string $header) : array {
 	$row  = db_fetch_row_prepared('SELECT t.id, t.user_id, t.token_hash, t.scopes
 		FROM plugin_mcp_token AS t
 		JOIN user_auth AS u ON u.id = t.user_id
-		WHERE t.token_hash = ? AND t.revoked = 0 AND t.expires_at > ? AND u.enabled = ?',
-		[$hash, time(), 'on']);
+		WHERE t.token_hash = ? AND t.revoked = 0 AND t.expires_at > ? AND u.enabled = ? AND u.locked <> ?',
+		[$hash, time(), 'on', 'on']);
 
 	if (!$row || !hash_equals($row['token_hash'], $hash)) {
 		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
@@ -374,14 +374,14 @@ function mcp_token_create(int $userId, int $days, ?int $createdBy = null, ?strin
 }
 
 /**
- * Refuse an owner who could not use a token: unknown, disabled, the guest account, or without the realm.
+ * Refuse an owner who could not use a token: unknown, disabled, locked, the guest account, or without the realm.
  *
  * @param int $userId Cacti user ID to verify.
  * @return void
  * @throws InvalidArgumentException when the user is not eligible
  */
 function mcp_token_assert_eligible(int $userId) : void {
-	$user = db_fetch_row_prepared('SELECT id, enabled FROM user_auth WHERE id = ?', [$userId]);
+	$user = db_fetch_row_prepared('SELECT id, enabled, locked FROM user_auth WHERE id = ?', [$userId]);
 
 	// Forced read: a console session caches options, so an account made the guest after sign-in
 	// would otherwise still pass. The endpoints have no session and keep the cached read.
@@ -397,11 +397,11 @@ function mcp_token_assert_eligible(int $userId) : void {
 }
 
 /**
- * Whether a user may hold a personal token: enabled, not the guest account, and holding the
+ * Whether a user may hold a personal token: enabled, not locked, not the guest account, and holding the
  * MCP and Abilities API realm. A guest token would let anyone who knows the shared account read Cacti.
  *
- * @param array{id?: mixed, enabled?: mixed} $user        A user_auth row.
- * @param int                                $guestUserId Configured guest user ID, or 0 when none.
+ * @param array{id?: mixed, enabled?: mixed, locked?: mixed} $user        A user_auth row.
+ * @param int                                                $guestUserId Configured guest user ID, or 0 when none.
  * @return bool True when the user is eligible to hold a personal token.
  */
 function mcp_token_eligible(array $user, int $guestUserId) : bool {
@@ -409,6 +409,7 @@ function mcp_token_eligible(array $user, int $guestUserId) : bool {
 
 	return $id > 0
 		&& ($user['enabled'] ?? '') === 'on'
+		&& ($user['locked'] ?? '') !== 'on'
 		&& !($guestUserId > 0 && $id === $guestUserId)
 		&& mcp_has_realm($id);
 }

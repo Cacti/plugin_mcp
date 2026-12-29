@@ -352,7 +352,7 @@ Tokens are always created for a user, expire, and can be revoked:
   php plugins/mcp/tokens.php --revoke=ID
   ```
 
-Tokens cannot be created for the guest account, for disabled users, or for users
+Tokens cannot be created for the guest account, for disabled or locked users, or for users
 without the **MCP and Abilities API** realm, from the console, the command line, or
 My MCP Tokens. Cacti stores the guest setting as a username or a user ID, and the
 plugin resolves both. A token whose owner becomes the guest account stops working on
@@ -386,9 +386,12 @@ again, because Cacti removes realm grants when a plugin is uninstalled.
 The database stores only the SHA-256 hash of the token, so a lost token cannot be
 recovered; revoke it and create another. Rotation is the same: create a new token,
 switch the client, then revoke the old one. An expired token, a revoked token, a
-disabled owner, or a lost realm each fail on the next request. Tokens are accepted
-only in the `Authorization: Bearer` header; a token in the query string or body is
-not accepted.
+disabled owner, or a lost realm each fail on the next request. A locked owner is refused
+in the same way, including an account Cacti locked after failed sign-ins. Cacti's
+automatic unlock takes effect when the user next signs in, so the tokens stay refused
+until then, or until an administrator unlocks the account. Tokens are accepted only in
+the `Authorization: Bearer` header; a token in the query string or body is not
+accepted.
 
 ## Connect a client
 
@@ -666,7 +669,7 @@ for them.
   use: discovery omits it and execution returns `NOT_FOUND`
   (`ABILITY_NOT_FOUND`).
 - **Tokens.** Stored as SHA-256 hashes, shown once, always expiring, revocable, and
-  rejected when the owner is disabled or loses the realm.
+  rejected when the owner is disabled, is locked, or loses the realm.
 - **Audit.** `plugin_mcp_audit` records request ID, token ID, user ID, ability,
   outcome (`started`, `succeeded`, `failed`, `denied`, `rejected`), and timestamps.
   It never records arguments, results, or token values. An ability runs only after

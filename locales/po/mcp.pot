@@ -407,7 +407,7 @@ msgid "Tokens"
 msgstr ""
 
 #: lib/admin.php
-msgid "Tokens cannot be created for the guest account or disabled users."
+msgid "Tokens cannot be created for the guest account or for disabled or locked users."
 msgstr ""
 
 #: mcp_admin.php

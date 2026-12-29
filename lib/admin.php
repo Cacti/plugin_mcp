@@ -137,12 +137,38 @@ function mcp_admin_nonce_consume(array &$session, string $given) : bool {
 }
 
 /**
+ * Accounts the Create Token form offers as owner: enabled, not locked, and not the guest account.
+ * Without the Users/Groups permission an admin can only create a token for themselves.
+ *
+ * @param int  $actor        Acting admin user ID.
+ * @param bool $hasUserAdmin Whether the acting admin holds the Users/Groups permission.
+ * @return array<int, array<string, mixed>> Rows with id and username.
+ */
+function mcp_admin_token_owners(int $actor, bool $hasUserAdmin) : array {
+	// Forced: a console session caches options, and a stale guest id would offer the guest account.
+	try {
+		$guestId = mcp_guest_user_id(true);
+	} catch (RuntimeException $error) {
+		// Offer nobody rather than possibly offer the guest account; creation re-checks eligibility anyway.
+		return [];
+	}
+
+	if ($hasUserAdmin) {
+		$users = db_fetch_assoc_prepared('SELECT id, username FROM user_auth WHERE enabled = ? AND locked <> ? AND id <> ? ORDER BY username', ['on', 'on', $guestId]);
+	} else {
+		$users = db_fetch_assoc_prepared('SELECT id, username FROM user_auth WHERE enabled = ? AND locked <> ? AND id = ? AND id <> ?', ['on', 'on', $actor, $guestId]);
+	}
+
+	return $users ?: [];
+}
+
+/**
  * Shown by the console and the self-service page when a token is refused for its owner.
  *
  * @return string Localized refusal text.
  */
 function mcp_token_ineligible_text() : string {
-	return __('Tokens cannot be created for the guest account or disabled users.', 'mcp');
+	return __('Tokens cannot be created for the guest account or for disabled or locked users.', 'mcp');
 }
 
 /**

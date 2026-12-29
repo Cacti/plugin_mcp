@@ -383,29 +383,13 @@ function mcp_admin_tokens_tab(?string $newToken) : void {
 	draw_actions_dropdown(['revoke' => __('Revoke', 'mcp')]);
 	print '</form>';
 
-	// Without the Users/Groups permission an admin can only create a token for themselves.
-	// Forced: a console session caches options, and a stale guest id would offer the guest account.
-	try {
-		$guestId = mcp_guest_user_id(true);
-	} catch (RuntimeException $error) {
-		// Offer nobody rather than possibly offer the guest account; creation re-checks eligibility anyway.
-		$guestId = -1;
-	}
-
-	if ($guestId < 0) {
-		$users = [];
-	} elseif (mcp_admin_has_user_admin()) {
-		$users = db_fetch_assoc_prepared('SELECT id, username FROM user_auth WHERE enabled = ? AND id <> ? ORDER BY username', ['on', $guestId]);
-	} else {
-		$users = db_fetch_assoc_prepared('SELECT id, username FROM user_auth WHERE enabled = ? AND id = ? AND id <> ?', ['on', mcp_admin_actor(), $guestId]);
-	}
-
+	$users = mcp_admin_token_owners(mcp_admin_actor(), mcp_admin_has_user_admin());
 	$nonce = mcp_with_session(fn (array &$session) => mcp_admin_nonce_issue($session));
 
 	html_start_box(__('Create Token', 'mcp'), '100%', '', '3', 'center', '');
 	print "<tr class='odd'><td><form id='mcp_create_token' action='" . html_escape(mcp_admin_url()) . "' method='post'><table class='filterTable'><tr><td>"
 		. html_escape(__('User', 'mcp')) . '</td><td>';
-	form_dropdown('user_id', $users ?: [], 'username', 'id', '', '', '');
+	form_dropdown('user_id', $users, 'username', 'id', '', '', '');
 	print '</td><td>' . html_escape(__('Expires in days', 'mcp')) . "</td><td><input type='text' class='ui-state-default ui-corner-all' id='days' name='days' size='5' maxlength='3' value='90'></td>"
 		. "<td><input type='hidden' name='action' value='create_token'><input type='hidden' name='mcp_nonce' value='" . html_escape($nonce) . "'><input type='submit' class='ui-button ui-corner-all ui-widget' value='" . html_escape(__('Create', 'mcp')) . "'></td></tr></table></form></td></tr>";
 	html_end_box();

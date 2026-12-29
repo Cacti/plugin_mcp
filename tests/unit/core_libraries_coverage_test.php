@@ -395,7 +395,7 @@ describe('Core Libraries Coverage', function () {
 		$nonce   = mcp_admin_nonce_issue($session);
 		expect(mcp_admin_nonce_consume($session, $nonce))->toBeTrue()
 			->and(mcp_admin_nonce_consume($session, $nonce))->toBeFalse()
-			->and(mcp_token_ineligible_text())->not->toBeEmpty();
+			->and(mcp_token_ineligible_text())->toContain('locked');
 
 		$_SESSION = [];
 		expect(mcp_with_session(fn (array &$s) => 'ok'))->toBe('ok')
