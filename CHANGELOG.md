@@ -9,8 +9,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 
 * feature#28: Add tools that summarise the data behind a graph and list current problems
 * feature#30: Add read-only tools for incident timelines, monitoring coverage, graph comparisons and capacity forecasts
-* issue: Refuse the tokens of a locked account, including one locked by failed sign-ins, and do not create tokens for it
-* issue: Apply the Log Viewer Exclusion Regex to the log tool for users without log administration
+* issue#36: Refuse the tokens of a locked account, including one locked by failed sign-ins, and do not create tokens for it
+* issue#36: Apply the Log Viewer Exclusion Regex to the log tool for users without log administration
 
 --- 0.1.1 ---
 
