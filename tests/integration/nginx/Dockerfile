@@ -3,9 +3,9 @@
 
 # Cacti develop on nginx with PHP-FPM in one container. Base images are pinned by
 # index digest (docker buildx imagetools inspect); Dependabot bumps them.
-FROM composer:2@sha256:919efe8e62179c71dfd31fad035fd671fe7454211c6b2aa30a10af0ab4acedba AS composer
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
 
-FROM php:8.4-fpm-bookworm@sha256:54ce0ded7582385bf6b522aff920d2eff5ec60da9476d8c52ce6aa69c9c5c7cb
+FROM php:8.4-fpm-bookworm@sha256:8f2f9ada86be4a7b638132043aad265b384ff175a2204e17fd292850ce12a16a
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
