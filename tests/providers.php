@@ -275,4 +275,19 @@ $reads = $exposureReads;
 $registry->discover($principal);
 $registry->get($principal, 'fixture-ok-one');
 check($exposureReads === $reads, 'Exposure map is read once per request, not per ability');
+
+// The log exclusion matches device names through Cacti 1.2.x's own parser, which only lib/clog_webapi.php defines.
+$log = tempnam(sys_get_temp_dir(), 'mcp-clog-');
+file_put_contents($log, "SYSTEM plain\nPOLLER: Device[12] ok\nPOLLER: Device[7] ok\n");
+
+try {
+	$config['library_path'] = __DIR__ . '/missing';
+	rejects(fn () => mcp_read_clog_tail($log, 10, 'ALL', '', MCP_CLOG_MAX_BYTES, '/Edge Router/'), 'LOG_UNAVAILABLE');
+	check(mcp_read_clog_tail($log, 10)['count'] === 3, 'Without an exclusion the parser is not needed');
+	$config['library_path'] = __DIR__ . '/fixtures/library';
+	$read = mcp_read_clog_tail($log, 10, 'ALL', '', MCP_CLOG_MAX_BYTES, '/Edge Router/');
+	check($read === ['lines' => ['SYSTEM plain', 'POLLER: Device[7] ok'], 'count' => 2, 'truncated' => false], 'A line is hidden by the name of its device: ' . json_encode($read));
+} finally {
+	unlink($log);
+}
 print "Native provider permissions, paging, filtering, resource shape, and plugin isolation checks passed.\n";

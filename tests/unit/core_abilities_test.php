@@ -358,6 +358,125 @@ describe('Core Abilities', function () {
 			->toThrow(AbilitiesError::class);
 	});
 
+	it('applies the Log Viewer Exclusion Regex to get-clog for users without log administration', function (string $regex) use (&$registry, &$audit, &$tempDir) : void {
+		$logFile = $tempDir . '/cacti.log';
+		file_put_contents($logFile, implode("\n", [
+			'2026-11-26 10:00:00 - SYSTEM STATS: visible one',
+			'2026-11-26 10:01:00 - AUTH ERROR: "Hidden" entry one',
+			'2026-11-26 10:02:00 - SYSTEM STATS: visible two',
+			'2026-11-26 10:03:00 - AUTH ERROR: "Hidden" entry two',
+		]) . "\n");
+		$GLOBALS['mcp_unit_state']['settings']['path_cactilog'] = $logFile;
+		$GLOBALS['mcp_unit_state']['settings']['clog_exclude']  = $regex;
+
+		$read = fn (int $user, array $args = []) : array => $registry->execute(mcp_unit_principal($user), 'cacti-get-clog', (object) $args, $audit)['result'];
+
+		$all = $read(7);
+		expect($all['count'])->toBe(2)
+			->and($all['truncated'])->toBeFalse()
+			->and(implode("\n", $all['lines']))->toContain('visible one')->toContain('visible two')->not->toContain('entry');
+
+		// Neither the search, the severity, nor the truncation flag tells that an excluded line exists.
+		$nothing = ['lines' => [], 'count' => 0, 'truncated' => false];
+		expect($read(7, ['search' => 'entry']))->toBe($nothing)
+			->and($read(7, ['severity' => 'ERROR']))->toBe($nothing)
+			->and($read(7, ['search' => 'entry', 'lines' => 1]))->toBe($nothing)
+			->and($read(7, ['lines' => 2])['truncated'])->toBeFalse();
+
+		// Log administrators see every line, with or without the view realm.
+		$GLOBALS['mcp_unit_state']['realms'][11] = [18, 19];
+		expect($read(9)['count'])->toBe(4)
+			->and($read(9, ['search' => 'entry'])['count'])->toBe(2)
+			->and($read(11)['count'])->toBe(4);
+
+		// Without a pattern nothing is excluded.
+		$GLOBALS['mcp_unit_state']['settings']['clog_exclude'] = '';
+		expect($read(7)['count'])->toBe(4);
+	})->with([
+		'delimited'                 => ['/auth error/i'],
+		'parentheses as delimiters' => ['(AUTH|LOGIN)'],
+		'without delimiters'        => ['AUTH ERR'],
+		'quotes as typed'           => ['/"Hidden"/'],
+		'quotes as displayed'       => ['/&quot;Hidden&quot;/'],
+	]);
+
+	it('hides from get-clog a line the log viewer hides in any form it matches', function (string $regex) use (&$registry, &$audit, &$tempDir) : void {
+		$logFile = $tempDir . '/cacti.log';
+		file_put_contents($logFile, "2026-11-26 10:00:00 - SYSTEM plain x\n2026-11-26 10:01:00 - POLLER: Device[12] `tick` User[3] took 5\n2026-11-26 10:02:00 - SYSTEM plain x\n");
+		$GLOBALS['mcp_unit_state']['settings']['path_cactilog'] = $logFile;
+		$GLOBALS['mcp_unit_state']['settings']['clog_exclude']  = $regex;
+		$GLOBALS['mcp_unit_state']['names'] = ['12' => 'Edge Router', '3' => 'jdoe'];
+
+		$result = $registry->execute(mcp_unit_principal(7), 'cacti-get-clog', new stdClass(), $audit)['result'];
+		expect($result['count'])->toBe(2)
+			->and($result['truncated'])->toBeFalse()
+			->and(implode("\n", $result['lines']))->not->toContain('POLLER');
+
+		// The names are only matched against, never returned.
+		$admin = $registry->execute(mcp_unit_principal(9), 'cacti-get-clog', new stdClass(), $audit)['result'];
+		expect($admin['count'])->toBe(3)
+			->and($admin['lines'][1])->toContain('Device[12]')->not->toContain('Edge Router');
+	})->with([
+		'line end'            => ['/5\n/'],
+		'grave accent, typed' => ['/`tick`/'],
+		'grave accent, shown' => ['/&#96;tick/'],
+		'device name'         => ['/Edge Router/'],
+		'user name'           => ['/User\[jdoe\]/'],
+	]);
+
+	it('matches the last line of the log as it is stored', function () use (&$tempDir) : void {
+		$logFile = $tempDir . '/cacti.log';
+		file_put_contents($logFile, "2026-11-26 10:00:00 - SYSTEM one\n2026-11-26 10:01:00 - SYSTEM two \n");
+		expect(mcp_read_clog_tail($logFile, 10, 'ALL', '', MCP_CLOG_MAX_BYTES, '/ \n/')['count'])->toBe(1)
+			->and(mcp_read_clog_tail($logFile, 10, 'ALL', '', MCP_CLOG_MAX_BYTES, '/two\n/')['count'])->toBe(2);
+	});
+
+	it('looks a name up once per read and leaves out lines beyond the lookup limit', function () use (&$tempDir) : void {
+		$logFile = $tempDir . '/cacti.log';
+		file_put_contents($logFile, str_repeat("2026-11-26 10:00:00 - POLLER: Device[12] ok\n", 50));
+		$GLOBALS['mcp_unit_state']['name_lookups'] = [];
+		expect(mcp_read_clog_tail($logFile, 200, 'ALL', '', MCP_CLOG_MAX_BYTES, '/Edge/')['count'])->toBe(50)
+			->and($GLOBALS['mcp_unit_state']['name_lookups'])->toHaveCount(1);
+
+		// The oldest line needs one ID more than the limit; it cannot be checked, so it is not shown.
+		$ids = implode(',', range(1, MCP_CLOG_MAX_NAME_LOOKUPS));
+		file_put_contents($logFile, "SYSTEM plain\nPOLLER: Device[999999] ok\nPOLLER: Device[$ids] ok\n");
+		$GLOBALS['mcp_unit_state']['name_lookups'] = [];
+		$result = mcp_read_clog_tail($logFile, 200, 'ALL', '', MCP_CLOG_MAX_BYTES, '/Edge/');
+		expect($result['count'])->toBe(2)
+			->and($result['truncated'])->toBeTrue()
+			->and(implode("\n", $result['lines']))->toContain('SYSTEM plain')->not->toContain('999999')
+			->and($GLOBALS['mcp_unit_state']['name_lookups'])->toHaveCount(1);
+	});
+
+	it('returns no log to users without log administration when the exclusion regex cannot be applied', function () use (&$registry, &$audit, &$tempDir) : void {
+		$logFile = $tempDir . '/cacti.log';
+		file_put_contents($logFile, "2026-11-26 10:00:00 - AUTH ERROR: entry one\n2026-11-26 10:01:00 - AUTH ERROR: " . str_repeat('a', 60) . "b\n");
+		$GLOBALS['mcp_unit_state']['settings']['path_cactilog'] = $logFile;
+		$GLOBALS['mcp_unit_state']['settings']['clog_exclude']  = '/AUTH(/';
+
+		expect(fn () => $registry->execute(mcp_unit_principal(7), 'cacti-get-clog', new stdClass(), $audit))
+			->toThrow(function (AbilitiesError $error) : void {
+				expect($error->status)->toBe('FAILED_PRECONDITION')
+					->and($error->reason)->toBe('LOG_UNAVAILABLE');
+			});
+		expect($registry->execute(mcp_unit_principal(9), 'cacti-get-clog', new stdClass(), $audit)['result']['count'])->toBe(2);
+
+		// A valid pattern that runs out of backtracking on a line leaves that line out.
+		$GLOBALS['mcp_unit_state']['settings']['clog_exclude'] = '/(?:a+)+$/';
+		$limit = ini_set('pcre.backtrack_limit', '1000');
+		$jit   = ini_set('pcre.jit', '0');
+
+		try {
+			$result = $registry->execute(mcp_unit_principal(7), 'cacti-get-clog', new stdClass(), $audit)['result'];
+		} finally {
+			ini_set('pcre.backtrack_limit', (string) $limit);
+			ini_set('pcre.jit', (string) $jit);
+		}
+		expect($result['count'])->toBe(1)
+			->and($result['lines'][0])->toContain('entry one');
+	});
+
 	it('returns LOG_UNAVAILABLE for missing log file in get-clog', function () use (&$registry, &$audit, &$tempDir) : void {
 		$GLOBALS['mcp_unit_state']['settings']['path_cactilog'] = $tempDir . '/does-not-exist.log';
 

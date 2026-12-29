@@ -202,7 +202,11 @@ Permission scoping and secret exclusion:
   `dbsslkey`, and URL userinfo before `severity` and `search` filters run so
   `search` cannot act as a secret oracle. Redaction fails closed with
   `[redacted]`, and an unreadable log returns `FAILED_PRECONDITION`
-  (`LOG_UNAVAILABLE`).
+  (`LOG_UNAVAILABLE`). Lines that match Cacti's *Exclusion Regex* log viewer
+  setting, as stored or as the log viewer displays them, are left out and not
+  counted unless the caller holds realm 18; while that setting is not a valid
+  pattern, those callers get `LOG_UNAVAILABLE`. One read looks up at most 2000
+  IDs to match names; lines beyond that are left out and `truncated` is true.
 
 ## Install
 

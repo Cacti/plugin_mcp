@@ -109,6 +109,23 @@ if (!function_exists('is_realm_allowed')) {
 	}
 }
 
+if (!function_exists('text_get_regex_array')) {
+	/** Cacti's develop branch: the references its log viewer replaces with names. */
+	function text_get_regex_array(mixed $extraSubstitutions = null) : array {
+		return [
+			['name' => 'Device', 'regex' => '( Device\[)([, \d]+)(\])', 'func' => 'text_regex_device'],
+			['name' => 'User', 'regex' => '( User\[)([, \d]+)(\])', 'func' => 'text_regex_users'],
+		];
+	}
+
+	/** Replace one reference with the names in the unit state and count the lookup. */
+	function text_regex_parser_html(array $matches) : string {
+		$GLOBALS['mcp_unit_state']['name_lookups'][] = $matches[0];
+
+		return preg_replace_callback('/\d+/', fn (array $id) : string => $GLOBALS['mcp_unit_state']['names'][$id[0]] ?? $id[0], $matches[0]);
+	}
+}
+
 if (!function_exists('api_plugin_is_enabled')) {
 	function api_plugin_is_enabled(string $plugin) : bool {
 		if (isset($GLOBALS['mcp_unit_state']['callbacks']['api_plugin_is_enabled'])) {

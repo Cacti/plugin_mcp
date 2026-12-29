@@ -26,6 +26,7 @@ const MCP_CLOG_MAX_LINES = 200;
 const MCP_CLOG_DEFAULT_LINES = 50;
 const MCP_CLOG_MAX_BYTES = 1048576;
 const MCP_CLOG_MAX_LINE_LENGTH = 2048;
+const MCP_CLOG_MAX_NAME_LOOKUPS = 2000;
 const MCP_CLOG_SEVERITIES = [
 	'ALL', 'DEBUG', 'INFO', 'NOTICE', 'WARNING', 'ERROR',
 	'CRITICAL', 'ALERT', 'EMERGENCY', 'FATAL', 'STATS', 'POLLER', 'SYSTEM',
@@ -622,10 +623,11 @@ function mcp_register_builtins(AbilitiesRegistry $registry) : void {
 			$limit    = isset($args->lines) ? (int) $args->lines : MCP_CLOG_DEFAULT_LINES;
 			$severity = isset($args->severity) ? (string) $args->severity : 'ALL';
 			$search   = isset($args->search) ? (string) $args->search : '';
+			$exclude  = is_realm_allowed(18, $user) ? null : mcp_clog_exclude_pattern();
 
 			return mcp_capability_guard_after_execute(
 				'cacti-get-clog',
-				mcp_read_clog_tail(mcp_clog_path(), $limit, $severity, $search),
+				mcp_read_clog_tail(mcp_clog_path(), $limit, $severity, $search, MCP_CLOG_MAX_BYTES, $exclude),
 				MCP_CLOG_MAX_LINE_LENGTH
 			);
 		},
@@ -1326,6 +1328,108 @@ function mcp_redact_log_line(string $line) : string {
 }
 
 /**
+ * The Log Viewer Exclusion Regex as a preg pattern. Like Cacti's log viewer, it takes a value with its
+ * own delimiters, such as '/AUTH/i' or '(Admin|Login)', as it is, and any other value as the pattern body.
+ *
+ * @return ?string Pattern, or null when no exclusion is configured.
+ * @throws AbilitiesError when the setting is not a valid pattern, so no line can be cleared for display
+ */
+function mcp_clog_exclude_pattern() : ?string {
+	$regex = (string) read_config_option('clog_exclude', true);
+
+	if ($regex === '') {
+		return null;
+	}
+
+	foreach ([$regex, "\x01" . $regex . "\x01"] as $pattern) {
+		if (@preg_match($pattern, '') !== false) {
+			return $pattern;
+		}
+	}
+
+	mcp_log_failure('cacti-get-clog', 'invalid Log Viewer Exclusion Regex');
+
+	throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
+}
+
+/**
+ * Cacti's own log viewer rules for replacing references such as Device[12] with names, including those
+ * that plugins add: the pattern that finds the references and the function that replaces one match.
+ *
+ * @return array{string, callable}
+ * @throws AbilitiesError when this Cacti version offers neither set of functions
+ */
+function mcp_clog_reference_parser() : array {
+	global $config;
+
+	if (function_exists('text_get_regex_array')) {
+		return ['~(' . implode(')|(', array_column(text_get_regex_array(), 'regex')) . ')~', 'text_regex_parser_html'];
+	}
+	$library = ($config['library_path'] ?? '') . '/clog_webapi.php';
+
+	// Cacti 1.2.x loads this library only on the log viewer page; it defines functions and nothing else.
+	if (!function_exists('clog_get_regex_array') && is_file($library)) {
+		include_once $library;
+	}
+
+	if (!function_exists('clog_get_regex_array')) {
+		mcp_log_failure('cacti-get-clog', 'log viewer functions not found');
+
+		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
+	}
+
+	return [clog_get_regex_array()['complete'], 'clog_regex_parser'];
+}
+
+/**
+ * Build the check that tells whether the exclusion pattern hides a log line. Cacti versions differ in the
+ * form of the line their viewer matches: as stored, HTML-escaped, or escaped with names in place of IDs.
+ * A match on any form hides the line, and so does a match that fails. Each reference is looked up once.
+ *
+ * @param string $pattern Pattern from mcp_clog_exclude_pattern().
+ * @return Closure(string): ?bool Takes a line with its line end. True when it must not be shown or counted,
+ *                                null when that is unknown because the name lookup limit is reached.
+ */
+function mcp_clog_line_filter(string $pattern) : Closure {
+	[$references, $parser] = mcp_clog_reference_parser();
+	$names                 = [];
+	$lookups               = 0;
+
+	return function (string $line) use ($pattern, $references, $parser, &$names, &$lookups) : ?bool {
+		// The same escaping as Cacti's html_escape(), which returns nothing for a line that is not valid UTF-8.
+		$html = htmlspecialchars(str_replace('`', '&#96;', $line), ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, 'UTF-8', false);
+
+		if (@preg_match($pattern, $line) !== 0 || @preg_match($pattern, $html) !== 0) {
+			return true;
+		}
+		$complete = true;
+		$named    = preg_replace_callback($references, function (array $matches) use ($parser, &$names, &$lookups, &$complete) : string {
+			$reference = $matches[0];
+
+			if (!isset($names[$reference])) {
+				$ids = substr_count($reference, ',') + 1;
+
+				if ($lookups + $ids > MCP_CLOG_MAX_NAME_LOOKUPS) {
+					$complete = false;
+
+					return $reference;
+				}
+				$lookups += $ids;
+				$names[$reference] = (string) $parser($matches);
+			}
+
+			return $names[$reference];
+		}, $html);
+
+		if (!$complete || $named === null) {
+			return null;
+		}
+
+		return @preg_match($pattern, $named) !== 0;
+	};
+}
+
+/**
  * Read a bounded tail of the Cacti log, filter by severity/search, and redact secrets.
  *
  * Scans backwards from the newest line so requests return once $limit matching
@@ -1333,11 +1437,12 @@ function mcp_redact_log_line(string $line) : string {
  * while always redacting each inspected line (including multi-line PEM private
  * key blocks) before applying search filters so search cannot act as a secret oracle.
  *
- * @param string $path     Filesystem path to the Cacti log file.
- * @param int    $limit    Maximum number of matching lines to return.
- * @param string $severity Severity filter token or 'ALL'.
- * @param string $search   Case-insensitive plain substring filter.
- * @param int    $maxBytes Maximum trailing byte window read from disk.
+ * @param string  $path     Filesystem path to the Cacti log file.
+ * @param int     $limit    Maximum number of matching lines to return.
+ * @param string  $severity Severity filter token or 'ALL'.
+ * @param string  $search   Case-insensitive plain substring filter.
+ * @param int     $maxBytes Maximum trailing byte window read from disk.
+ * @param ?string $exclude  Pattern of lines to leave out before any filter or count, or null for none.
  * @return array{lines: list<string>, count: int, truncated: bool}
  */
 function mcp_read_clog_tail(
@@ -1345,7 +1450,8 @@ function mcp_read_clog_tail(
 	int $limit,
 	string $severity = 'ALL',
 	string $search = '',
-	int $maxBytes = MCP_CLOG_MAX_BYTES
+	int $maxBytes = MCP_CLOG_MAX_BYTES,
+	?string $exclude = null
 ) : array {
 	if ($path === '' || str_contains($path, '://') || !is_file($path) || !is_readable($path)) {
 		throw new AbilitiesError('FAILED_PRECONDITION', 'LOG_UNAVAILABLE');
@@ -1396,7 +1502,7 @@ function mcp_read_clog_tail(
 	}
 
 	$trimmed      = trim($contents);
-	$rawLines     = $trimmed === '' ? [] : explode("\n", $trimmed);
+	$rawLines     = $trimmed === '' ? [] : explode("\n", $contents);
 	$startIdx     = ($dropFirstLine && $rawLines !== []) ? 1 : 0;
 	$pemBodyLines = $rawLines !== [] ? mcp_mark_pem_private_key_lines($rawLines, $startIdx) : [];
 
@@ -1404,12 +1510,25 @@ function mcp_read_clog_tail(
 	$matchedReverse  = [];
 	$matchedCount    = 0;
 	$moreMatches     = false;
+	$excluded        = $exclude !== null ? mcp_clog_line_filter($exclude) : null;
+	$unchecked       = false;
 
 	for ($i = count($rawLines) - 1; $i >= $startIdx; $i--) {
 		$line = rtrim($rawLines[$i], "\r");
 
 		if ($line === '') {
 			continue;
+		}
+
+		if ($excluded !== null) {
+			// Match the line with the line end it has in the file, as Cacti does.
+			$hidden = $excluded($rawLines[$i] . (isset($rawLines[$i + 1]) ? "\n" : ''));
+
+			if ($hidden !== false) {
+				$unchecked = $unchecked || $hidden === null;
+
+				continue;
+			}
 		}
 
 		// Redact before applying caller search filters so search cannot act as a secret oracle.
@@ -1439,6 +1558,6 @@ function mcp_read_clog_tail(
 	return [
 		'lines'     => $tail,
 		'count'     => $matchedCount,
-		'truncated' => $byteTruncated || $moreMatches,
+		'truncated' => $byteTruncated || $moreMatches || $unchecked,
 	];
 }
