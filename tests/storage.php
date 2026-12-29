@@ -55,8 +55,12 @@ function rejects(callable $call, string $reason) : void {
 	throw new RuntimeException('Expected ' . $reason);
 }
 
+$settings = [];
+
 function read_config_option($name, $force = false) {
-	return 1;
+	global $settings;
+
+	return $settings[$name] ?? 1;
 }
 
 function db_fetch_cell_prepared($sql, $params = [], $col_name = '', $log = true, $db_conn = false) {
@@ -112,7 +116,7 @@ $writes = [];
 
 // Account state: the plugin's own queries run against real rows. A locked owner is refused like a disabled one.
 $accounts = new PDO('sqlite::memory:');
-$accounts->exec("CREATE TABLE user_auth (id INTEGER, enabled TEXT NOT NULL DEFAULT 'on', locked TEXT NOT NULL DEFAULT '')");
+$accounts->exec("CREATE TABLE user_auth (id INTEGER, enabled TEXT NOT NULL DEFAULT 'on', locked TEXT NOT NULL DEFAULT '', failed_attempts INTEGER NOT NULL DEFAULT 0, lastfail INTEGER NOT NULL DEFAULT 0)");
 $accounts->exec('CREATE TABLE plugin_mcp_token (id INTEGER, user_id INTEGER, token_hash TEXT, scopes TEXT, revoked INTEGER, expires_at INTEGER)');
 $accounts->exec('INSERT INTO user_auth (id) VALUES (7)');
 $accounts->prepare("INSERT INTO plugin_mcp_token VALUES (4, 7, ?, '[\"abilities:read\"]', 0, ?)")->execute([mcp_token_hash($token), time() + 3600]);
@@ -136,6 +140,52 @@ foreach ([['on', '', true], ['', '', false], ['on', 'on', false], ['', 'on', fal
 	}
 	check($created === $accepted, 'Token creation for ' . $state);
 }
+
+// A lock from failed sign-ins ends for tokens when Cacti's unlock time has passed; any other lock stays.
+// Columns: seconds since the last failure (null: none on record), failures, limit, unlock minutes, accepted.
+foreach ([
+	'unlock time passed'                    => [660, 3, '3', '10', true],
+	'unlock time not reached'               => [540, 3, '3', '10', false],
+	'last failure in the future'            => [-86400, 3, '3', '10', false],
+	'unlock time above one day, day passed' => [86460, 3, '3', '99999', true],
+	'unlock time above one day, not passed' => [86340, 3, '3', '99999', false],
+	'automatic unlock disabled'             => [660, 3, '3', '0', false],
+	'account locking disabled'              => [660, 0, '0', '10', false],
+	'settings missing'                      => [660, 0, '', '', false],
+	'administrator, no failure'             => [null, 0, '3', '10', false],
+	'administrator, count reached, no time' => [null, 3, '3', '10', false],
+	'administrator, after a few failures'   => [660, 2, '3', '10', false],
+	'more failures than the limit'          => [660, 4, '3', '10', false],
+] as $case => [$ago, $failures, $limit, $minutes, $accepted]) {
+	$settings = ['secpass_lockfailed' => $limit, 'secpass_unlocktime' => $minutes];
+	$account  = ['on', 'on', $failures, $ago === null ? 0 : time() - $ago];
+	$accounts->prepare('UPDATE user_auth SET enabled = ?, locked = ?, failed_attempts = ?, lastfail = ?')->execute($account);
+
+	try {
+		$authenticated = mcp_authenticate('Bearer ' . $token)['user_id'] === 7;
+	} catch (AbilitiesError $error) {
+		check($error->reason === 'INVALID_TOKEN', 'Refusal reason: ' . $case);
+		$authenticated = false;
+	}
+	check($authenticated === $accepted, 'Expiry of a lock: ' . $case);
+	$stored = $accounts->query('SELECT enabled, locked, failed_attempts, lastfail FROM user_auth')->fetch(PDO::FETCH_NUM);
+	check(array_map('strval', $stored) === array_map('strval', $account), 'Authentication leaves the account as it is: ' . $case);
+}
+
+// With an expired lock, everything else about the token and its owner still decides.
+$settings = ['secpass_lockfailed' => '3', 'secpass_unlocktime' => '10'];
+$accounts->prepare('UPDATE user_auth SET failed_attempts = 3, lastfail = ?')->execute([time() - 660]);
+$writes = [];
+
+foreach (["UPDATE user_auth SET enabled = ''" => "UPDATE user_auth SET enabled = 'on'", 'UPDATE plugin_mcp_token SET revoked = 1' => 'UPDATE plugin_mcp_token SET revoked = 0', 'UPDATE plugin_mcp_token SET expires_at = expires_at - 7200' => 'UPDATE plugin_mcp_token SET expires_at = expires_at + 7200'] as $change => $undo) {
+	$accounts->exec($change);
+	rejects(fn () => mcp_authenticate('Bearer ' . $token), 'INVALID_TOKEN');
+	$accounts->exec($undo);
+}
+rejects(fn () => mcp_authenticate('Bearer cmcp_pat_' . str_repeat('cd34', 16)), 'INVALID_TOKEN');
+check($writes === [], 'A refused token writes nothing');
+check(mcp_authenticate('Bearer ' . $token)['user_id'] === 7, 'The token works again once the change is undone');
+$settings = [];
 $accounts = null;
 $writes   = [];
 

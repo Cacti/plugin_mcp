@@ -390,12 +390,18 @@ again, because Cacti removes realm grants when a plugin is uninstalled.
 The database stores only the SHA-256 hash of the token, so a lost token cannot be
 recovered; revoke it and create another. Rotation is the same: create a new token,
 switch the client, then revoke the old one. An expired token, a revoked token, a
-disabled owner, or a lost realm each fail on the next request. A locked owner is refused
-in the same way, including an account Cacti locked after failed sign-ins. Cacti's
-automatic unlock takes effect when the user next signs in, so the tokens stay refused
-until then, or until an administrator unlocks the account. Tokens are accepted only in
-the `Authorization: Bearer` header; a token in the query string or body is not
-accepted.
+disabled owner, or a lost realm each fail on the next request. A locked owner is
+refused in the same way, including an account Cacti locked after failed sign-ins. Once
+the Auto Unlock time of such a lock has passed, the tokens work again without a
+sign-in; the account itself still shows as locked until its owner signs in or an
+administrator unlocks it. A lock set by an administrator does not expire for tokens.
+Cacti does not record who set a lock, so tokens also stay refused when the account's
+failed sign-ins do not equal the current Lock Accounts setting, for example because
+the setting was changed after the lock. To stop access for certain, revoke the token
+or disable the account.
+
+Tokens are accepted only in the `Authorization: Bearer` header; a token in the query
+string or body is not accepted.
 
 ## Connect a client
 

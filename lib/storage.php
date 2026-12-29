@@ -119,6 +119,29 @@ function mcp_guest_user_id(bool $fresh = false) : int {
 }
 
 /**
+ * Whether a lock came from failed sign-ins and Cacti's Auto Unlock time for it has passed.
+ *
+ * Cacti lifts such a lock only at the next sign-in, which an account used only through the API never makes.
+ * Nothing is written here: the account stays locked for sign-in until Cacti or an administrator unlocks it.
+ *
+ * Cacti does not record who locked an account. Failed sign-ins lock it when their count reaches Lock Accounts,
+ * and sign-ins to a locked account are not counted, so the count stays equal to that setting. An administrator's
+ * lock normally leaves the count below it. Any count but the exact one is treated as an administrator's lock.
+ *
+ * @param array<string, mixed> $user The failed_attempts and lastfail columns of the locked account.
+ * @return bool True when tokens of the account may be used again.
+ */
+function mcp_lock_expired(array $user) : bool {
+	$limit   = (int) read_config_option('secpass_lockfailed');
+	$minutes = min((int) read_config_option('secpass_unlocktime'), 1440);
+	$failed  = (int) $user['lastfail'];
+
+	return $limit > 0 && $minutes > 0 && $failed > 0
+		&& (int) $user['failed_attempts'] === $limit
+		&& time() - $failed > $minutes * 60;
+}
+
+/**
  * Authenticate an HTTP Authorization Bearer header against stored personal tokens.
  *
  * @param string $header Raw Authorization header value.
@@ -129,13 +152,17 @@ function mcp_authenticate(string $header) : array {
 		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
 	}
 	$hash = mcp_token_hash($matches[1]);
-	$row  = db_fetch_row_prepared('SELECT t.id, t.user_id, t.token_hash, t.scopes
+	$row  = db_fetch_row_prepared('SELECT t.id, t.user_id, t.token_hash, t.scopes, u.locked, u.failed_attempts, u.lastfail
 		FROM plugin_mcp_token AS t
 		JOIN user_auth AS u ON u.id = t.user_id
-		WHERE t.token_hash = ? AND t.revoked = 0 AND t.expires_at > ? AND u.enabled = ? AND u.locked <> ?',
-		[$hash, time(), 'on', 'on']);
+		WHERE t.token_hash = ? AND t.revoked = 0 AND t.expires_at > ? AND u.enabled = ?',
+		[$hash, time(), 'on']);
 
 	if (!$row || !hash_equals($row['token_hash'], $hash)) {
+		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
+	}
+
+	if (($row['locked'] ?? '') === 'on' && !mcp_lock_expired($row)) {
 		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
 	}
 	$userId = (int) $row['user_id'];
