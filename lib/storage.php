@@ -119,6 +119,29 @@ function mcp_guest_user_id(bool $fresh = false) : int {
 }
 
 /**
+ * Whether a lock came from failed sign-ins and Cacti's Auto Unlock time for it has passed.
+ *
+ * Cacti lifts such a lock only at the next sign-in, which an account used only through the API never makes.
+ * Nothing is written here: the account stays locked for sign-in until Cacti or an administrator unlocks it.
+ *
+ * Cacti does not record who locked an account. Failed sign-ins lock it when their count reaches Lock Accounts,
+ * and sign-ins to a locked account are not counted, so the count stays equal to that setting. An administrator's
+ * lock normally leaves the count below it. Any count but the exact one is treated as an administrator's lock.
+ *
+ * @param array<string, mixed> $user The failed_attempts and lastfail columns of the locked account.
+ * @return bool True when tokens of the account may be used again.
+ */
+function mcp_lock_expired(array $user) : bool {
+	$limit   = (int) read_config_option('secpass_lockfailed');
+	$minutes = min((int) read_config_option('secpass_unlocktime'), 1440);
+	$failed  = (int) $user['lastfail'];
+
+	return $limit > 0 && $minutes > 0 && $failed > 0
+		&& (int) $user['failed_attempts'] === $limit
+		&& time() - $failed > $minutes * 60;
+}
+
+/**
  * Authenticate an HTTP Authorization Bearer header against stored personal tokens.
  *
  * @param string $header Raw Authorization header value.
@@ -129,13 +152,17 @@ function mcp_authenticate(string $header) : array {
 		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
 	}
 	$hash = mcp_token_hash($matches[1]);
-	$row  = db_fetch_row_prepared('SELECT t.id, t.user_id, t.token_hash, t.scopes
+	$row  = db_fetch_row_prepared('SELECT t.id, t.user_id, t.token_hash, t.scopes, u.locked, u.failed_attempts, u.lastfail
 		FROM plugin_mcp_token AS t
 		JOIN user_auth AS u ON u.id = t.user_id
 		WHERE t.token_hash = ? AND t.revoked = 0 AND t.expires_at > ? AND u.enabled = ?',
 		[$hash, time(), 'on']);
 
 	if (!$row || !hash_equals($row['token_hash'], $hash)) {
+		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
+	}
+
+	if (($row['locked'] ?? '') === 'on' && !mcp_lock_expired($row)) {
 		throw new AbilitiesError('UNAUTHENTICATED', 'INVALID_TOKEN');
 	}
 	$userId = (int) $row['user_id'];
@@ -374,14 +401,14 @@ function mcp_token_create(int $userId, int $days, ?int $createdBy = null, ?strin
 }
 
 /**
- * Refuse an owner who could not use a token: unknown, disabled, the guest account, or without the realm.
+ * Refuse an owner who could not use a token: unknown, disabled, locked, the guest account, or without the realm.
  *
  * @param int $userId Cacti user ID to verify.
  * @return void
  * @throws InvalidArgumentException when the user is not eligible
  */
 function mcp_token_assert_eligible(int $userId) : void {
-	$user = db_fetch_row_prepared('SELECT id, enabled FROM user_auth WHERE id = ?', [$userId]);
+	$user = db_fetch_row_prepared('SELECT id, enabled, locked FROM user_auth WHERE id = ?', [$userId]);
 
 	// Forced read: a console session caches options, so an account made the guest after sign-in
 	// would otherwise still pass. The endpoints have no session and keep the cached read.
@@ -397,11 +424,11 @@ function mcp_token_assert_eligible(int $userId) : void {
 }
 
 /**
- * Whether a user may hold a personal token: enabled, not the guest account, and holding the
+ * Whether a user may hold a personal token: enabled, not locked, not the guest account, and holding the
  * MCP and Abilities API realm. A guest token would let anyone who knows the shared account read Cacti.
  *
- * @param array{id?: mixed, enabled?: mixed} $user        A user_auth row.
- * @param int                                $guestUserId Configured guest user ID, or 0 when none.
+ * @param array{id?: mixed, enabled?: mixed, locked?: mixed} $user        A user_auth row.
+ * @param int                                                $guestUserId Configured guest user ID, or 0 when none.
  * @return bool True when the user is eligible to hold a personal token.
  */
 function mcp_token_eligible(array $user, int $guestUserId) : bool {
@@ -409,6 +436,7 @@ function mcp_token_eligible(array $user, int $guestUserId) : bool {
 
 	return $id > 0
 		&& ($user['enabled'] ?? '') === 'on'
+		&& ($user['locked'] ?? '') !== 'on'
 		&& !($guestUserId > 0 && $id === $guestUserId)
 		&& mcp_has_realm($id);
 }

@@ -24,6 +24,26 @@ function is_realm_allowed(int $realm, int|bool $check_user = false) : bool {
 	return false;
 }
 
+/** @return array<int, array{name: string, regex: string, func: string}> */
+function text_get_regex_array(mixed $extraSubstitutions = null) : array {
+	return [];
+}
+
+/** @param array<int, string> $matches */
+function text_regex_parser_html(array $matches) : string {
+	return '';
+}
+
+/** @return array{complete: string} */
+function clog_get_regex_array() : array {
+	return ['complete' => ''];
+}
+
+/** @param array<int, string> $matches */
+function clog_regex_parser(array $matches) : mixed {
+	return '';
+}
+
 function api_plugin_is_enabled(string $plugin) : bool {
 	return false;
 }

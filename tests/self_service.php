@@ -183,6 +183,8 @@ function db_affected_rows($db_conn = false) {
 check(mcp_token_eligible(['id' => '2', 'enabled' => 'on'], 3) === true, 'A normal user with the realm is eligible');
 check(mcp_token_eligible(['id' => '4', 'enabled' => ''], 3) === false, 'A disabled user is not eligible');
 check(mcp_token_eligible(['id' => '4', 'enabled' => 'off'], 3) === false, 'Only the value on counts as enabled');
+check(mcp_token_eligible(['id' => '2', 'enabled' => 'on', 'locked' => 'on'], 3) === false, 'A locked user is not eligible');
+check(mcp_token_eligible(['id' => '2', 'enabled' => 'on', 'locked' => ''], 3) === true, 'An unlocked user is eligible');
 check(mcp_token_eligible(['id' => '3', 'enabled' => 'on'], 3) === false, 'The guest account is not eligible');
 check(mcp_token_eligible(['id' => '5', 'enabled' => 'on'], 3) === false, 'A user without the realm is not eligible');
 check(mcp_token_eligible(['id' => '2', 'enabled' => 'on'], 0) === true, 'No guest account configured excludes nobody');
