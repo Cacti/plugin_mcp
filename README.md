@@ -36,9 +36,9 @@ and the MCP server in one plugin. Each exposed ability appears as a named tool i
 `tools/list` for callers who have permission to use it.
 [WordPress Abilities API](https://developer.wordpress.org/apis/abilities-api/) · [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter)
 
-**[Cacti MCP v0.1.0](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0)**
+[Cacti MCP v0.1.1](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.1) ships nine built-in read-only tools. See [Install](#install) for the package and checksum.
 
-Available today:
+The `develop` branch adds graph data, current problems and the monitoring tools listed below.
 
 - Twenty-one read-only built-in abilities covering system versions, devices, sites,
   pollers, graph trees, graphs, the data behind a graph, data sources, current
@@ -216,7 +216,7 @@ authentication must be enabled; the plugin refuses to authenticate when it is of
 The plugin directory must be named `mcp`, not `plugin_mcp`. The plugin slug, realm names,
 translation domain, and URLs all use `mcp`.
 
-Download [mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/mcp.tar.gz) and [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.0/SHA256SUMS) from the [v0.1.0 release](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.0) into the same directory. From that directory, verify the checksum and extract the plugin into your Cacti installation.
+Download [mcp.tar.gz](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.1/mcp.tar.gz) and [SHA256SUMS](https://github.com/Cacti/plugin_mcp/releases/download/v0.1.1/SHA256SUMS) from the [v0.1.1 release](https://github.com/Cacti/plugin_mcp/releases/tag/v0.1.1) into the same directory. From that directory, verify the checksum and extract the plugin into your Cacti installation.
 
 ```console
 sha256sum -c SHA256SUMS && tar -xzf mcp.tar.gz -C /path/to/cacti/plugins
@@ -232,7 +232,7 @@ copy.
 
 ```console
 cd /path/to/cacti/plugins
-git clone --branch v0.1.0 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
+git clone --branch v0.1.1 --depth 1 https://github.com/Cacti/plugin_mcp.git mcp
 ```
 
 </details>
